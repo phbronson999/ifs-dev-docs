@@ -48,10 +48,11 @@ To publish a new vault section, add its folder name to `sync.config.json`'s `inc
 
 ## 🧩 Site Setup (Quartz 5)
 
-The site runs on [Quartz 5](https://quartz.jzhao.xyz/). Settings are in `quartz.config.yaml`, which only lists the changes from Quartz's defaults. Two customizations are local plugins in `plugins/`:
+The site runs on [Quartz 5](https://quartz.jzhao.xyz/). Settings are in `quartz.config.yaml`, which only lists the changes from Quartz's defaults. Three customizations are local plugins in `plugins/`:
 
 - `marble-syntax-highlighting`: a fork of `@quartz-community/syntax-highlighting` that also loads `marble-syntax.json` and `plsql-syntax.json`, so ` ```marble ` code blocks are highlighted.
 - `marble-sidebar`: the hand-written navigation sidebar.
+- `collapsible-backlinks`: a fork of `@quartz-community/backlinks` with a header that collapses the list.
 
 To build locally:
 

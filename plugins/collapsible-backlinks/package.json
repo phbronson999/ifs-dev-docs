@@ -1,0 +1,110 @@
+{
+  "name": "collapsible-backlinks",
+  "version": "1.0.0",
+  "description": "Quartz backlinks with a collapsible header (fork of @quartz-community/backlinks)",
+  "type": "module",
+  "license": "MIT",
+  "author": "Quartz Community",
+  "keywords": [
+    "quartz",
+    "quartz-plugin",
+    "backlinks",
+    "component"
+  ],
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./components": {
+      "types": "./dist/components/index.d.ts",
+      "import": "./dist/components/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "preact": "^10.0.0"
+  },
+  "peerDependenciesMeta": {
+    "preact": {
+      "optional": false
+    }
+  },
+  "dependencies": {
+    "@quartz-community/types": "^1.0.0",
+    "@quartz-community/utils": "^1.1.0"
+  },
+  "devDependencies": {
+    "@types/hast": "^3.0.4",
+    "@types/mdast": "^4.0.4",
+    "@types/node": "^24.10.0",
+    "hast-util-to-jsx-runtime": "^2.3.6",
+    "preact": "^10.28.2",
+    "sass": "^1.97.3",
+    "tsup": "^8.5.0",
+    "typescript": "^5.9.3"
+  },
+  "engines": {
+    "node": ">=22",
+    "npm": ">=10.9.2"
+  },
+  "quartz": {
+    "name": "collapsible-backlinks",
+    "displayName": "Collapsible Backlinks",
+    "category": "component",
+    "version": "1.0.0",
+    "quartzVersion": ">=5.0.0",
+    "dependencies": [],
+    "defaultOrder": 50,
+    "defaultEnabled": true,
+    "defaultOptions": {
+      "hideWhenEmpty": true
+    },
+    "components": {
+      "Backlinks": {
+        "displayName": "Backlinks",
+        "defaultPosition": "right",
+        "defaultPriority": 30
+      }
+    },
+    "optionSchema": {
+      "hideWhenEmpty": {
+        "type": "boolean"
+      }
+    },
+    "capabilities": {
+      "requires": {
+        "data": [
+          {
+            "name": "links",
+            "from": "crawl-links",
+            "reason": "the backlinks list is always empty"
+          }
+        ]
+      },
+      "optional": {
+        "data": [
+          {
+            "name": "frontmatter",
+            "from": "note-properties",
+            "reason": "backlink titles fall back to file names"
+          }
+        ]
+      }
+    }
+  },
+  "private": true
+}
