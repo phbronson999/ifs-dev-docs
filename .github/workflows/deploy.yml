@@ -37,20 +37,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      # quartz.lock.json stores local plugins (plugins/) by absolute path on the
-      # machine that added them. Point them at this checkout before installing.
-      - name: Point local plugins at this checkout
-        run: |
-          node -e '
-            const fs = require("fs"), path = require("path")
-            const lock = JSON.parse(fs.readFileSync("quartz.lock.json", "utf8"))
-            for (const p of Object.values(lock.plugins))
-              if (p.commit === "local") p.resolved = path.resolve(p.source)
-            fs.writeFileSync("quartz.lock.json", JSON.stringify(lock, null, 2))
-          '
-
+      # Also builds the local plugins in plugins/ (see scripts/install-plugins.mjs)
       - name: Install Quartz plugins
-        run: npx quartz plugin install
+        run: npm run plugins
 
       - name: Build site
         run: npx quartz build

@@ -71,7 +71,12 @@ async function syncFolder(vaultPath, contentPath, folderName, summary) {
     }
 
     const relPath = path.relative(srcDir, srcFile)
-    const content = await fs.readFile(srcFile)
+    let content = await fs.readFile(srcFile)
+    // The vault checkout may use CRLF; this repo stores LF. Normalize notes so a
+    // sync doesn't report every file as changed.
+    if (srcFile.endsWith(".md")) {
+      content = Buffer.from(content.toString("utf8").replace(/\r\n/g, "\n"), "utf8")
+    }
 
     if (!isPublishable(srcFile, content.toString("utf8"))) {
       summary.skipped.push(path.join(folderName, relPath))

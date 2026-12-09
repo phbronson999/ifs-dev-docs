@@ -57,11 +57,11 @@ To build locally:
 
 ```
 npm ci
-npx quartz plugin install
+npm run plugins
 npx quartz build --serve
 ```
 
-After changing a local plugin's source, run `npm run build` in its folder (or `npx quartz plugin install --latest`) and rebuild the site.
+`npm run plugins` wraps `npx quartz plugin install`: `quartz.lock.json` stores local plugins by the absolute path they were added from, so the script points them at the current folder first and restores the lockfile afterwards. After changing a local plugin's source, run `npm run build` in its folder (or `npm run plugins -- --latest`) and rebuild the site.
 
 ## 🚧 Status
 

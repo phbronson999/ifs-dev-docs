@@ -13,6 +13,7 @@
   },
   "scripts": {
     "sync": "node scripts/sync-content.mjs",
+    "plugins": "node scripts/install-plugins.mjs",
     "quartz": "./quartz/bootstrap-cli.mjs",
     "docs": "npx quartz build --serve -d docs",
     "check": "tsc --noEmit && npx prettier . --check",
