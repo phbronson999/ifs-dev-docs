@@ -1,0 +1,17 @@
+{
+  "version": "1.0.0",
+  "plugins": {
+    "marble-sidebar": {
+      "source": "./plugins/marble-sidebar",
+      "resolved": "C:\\Users\\phbronson\\Desktop\\Phill_Bronson\\TI_BI\\Git\\ifs-dev-docs-v5\\plugins\\marble-sidebar",
+      "commit": "local",
+      "installedAt": "2026-12-09T21:27:16.334Z"
+    },
+    "marble-syntax-highlighting": {
+      "source": "./plugins/marble-syntax-highlighting",
+      "resolved": "C:\\Users\\phbronson\\Desktop\\Phill_Bronson\\TI_BI\\Git\\ifs-dev-docs-v5\\plugins\\marble-syntax-highlighting",
+      "commit": "local",
+      "installedAt": "2026-12-09T21:24:18.936Z"
+    }
+  }
+}

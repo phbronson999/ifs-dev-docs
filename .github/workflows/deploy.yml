@@ -1,0 +1,75 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [v5]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # full history so CreatedModifiedDate can read git dates
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Cache dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-node-${{ hashFiles('**/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-node-
+
+      - name: Install dependencies
+        run: npm ci
+
+      # quartz.lock.json stores local plugins (plugins/) by absolute path on the
+      # machine that added them. Point them at this checkout before installing.
+      - name: Point local plugins at this checkout
+        run: |
+          node -e '
+            const fs = require("fs"), path = require("path")
+            const lock = JSON.parse(fs.readFileSync("quartz.lock.json", "utf8"))
+            for (const p of Object.values(lock.plugins))
+              if (p.commit === "local") p.resolved = path.resolve(p.source)
+            fs.writeFileSync("quartz.lock.json", JSON.stringify(lock, null, 2))
+          '
+
+      - name: Install Quartz plugins
+        run: npx quartz plugin install
+
+      - name: Build site
+        run: npx quartz build
+
+      - name: Use Common Patterns.html as the homepage
+        run: cp "Common Patterns.html" public/index.html
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

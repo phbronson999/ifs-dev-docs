@@ -1,0 +1,109 @@
+{
+  "name": "marble-syntax-highlighting",
+  "version": "1.0.0",
+  "description": "Quartz syntax highlighting with extra TextMate grammars (fork of @quartz-community/syntax-highlighting)",
+  "type": "module",
+  "license": "MIT",
+  "author": "Quartz Community",
+  "keywords": [
+    "quartz",
+    "quartz-plugin",
+    "syntax-highlighting",
+    "rehype",
+    "code"
+  ],
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "preact": "^10.0.0",
+    "shiki": "^1.0.0 || ^2.0.0 || ^3.0.0 || ^4.0.0"
+  },
+  "peerDependenciesMeta": {
+    "preact": {
+      "optional": false
+    },
+    "shiki": {
+      "optional": false
+    }
+  },
+  "dependencies": {
+    "@quartz-community/types": "^1.0.0"
+  },
+  "devDependencies": {
+    "@types/hast": "^3.0.4",
+    "@types/mdast": "^4.0.4",
+    "@types/node": "^24.10.0",
+    "preact": "^10.28.2",
+    "rehype-pretty-code": "^0.14.0",
+    "sass": "^1.97.3",
+    "shiki": "^4.0.0",
+    "tsup": "^8.5.0",
+    "typescript": "^5.9.3"
+  },
+  "engines": {
+    "node": ">=22",
+    "npm": ">=10.9.2"
+  },
+  "quartz": {
+    "name": "marble-syntax-highlighting",
+    "displayName": "Marble Syntax Highlighting",
+    "category": "transformer",
+    "version": "1.0.0",
+    "quartzVersion": ">=5.0.0",
+    "dependencies": [],
+    "defaultOrder": 20,
+    "defaultEnabled": true,
+    "defaultOptions": {
+      "theme": {
+        "light": "github-light",
+        "dark": "github-dark"
+      },
+      "keepBackground": false,
+      "clipboard": true,
+      "tokenClassification": true
+    },
+    "optionSchema": {
+      "theme": {
+        "type": "object"
+      },
+      "keepBackground": {
+        "type": "boolean"
+      },
+      "clipboard": {
+        "type": "boolean"
+      },
+      "tokenClassification": {
+        "type": "boolean"
+      },
+      "grammars": {
+        "type": "array"
+      }
+    },
+    "capabilities": {
+      "provides": {
+        "dom": [
+          ".clipboard-button"
+        ]
+      }
+    }
+  },
+  "private": true
+}

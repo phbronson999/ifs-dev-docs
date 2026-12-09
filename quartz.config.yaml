@@ -1,0 +1,77 @@
+# yaml-language-server: $schema=./quartz/plugins/quartz-plugins.schema.json
+# Site settings for IFS Cust Developer Docs. Only the changes from Quartz's
+# defaults (quartz.config.default.yaml) are listed here.
+extends: default
+configuration:
+  pageTitle: IFS Cust Developer Docs
+  analytics: null
+  baseUrl: phbronson999.github.io/ifs-dev-docs
+  theme:
+    colors:
+      lightMode:
+        light: "#faf8f8"
+        lightgray: "#e5e5e5"
+        gray: "#b8b8b8"
+        darkgray: "#4e4e4e"
+        dark: "#2b2b2b"
+        secondary: "#1f6feb"
+        tertiary: "#6e40c9"
+        highlight: rgba(31, 111, 235, 0.15)
+        textHighlight: "#fff23688"
+      # Matches the GitHub Dark palette used by Common Patterns.html
+      darkMode:
+        light: "#0d1117"
+        lightgray: "#161b22"
+        gray: "#30363d"
+        darkgray: "#e6edf3"
+        dark: "#f0f6fc"
+        secondary: "#58a6ff"
+        tertiary: "#a371f7"
+        highlight: rgba(88, 166, 255, 0.15)
+        textHighlight: "#f0883e55"
+plugins:
+  # Not used on this site
+  - source: "@quartz-community/page-title"
+    enabled: false
+  - source: "@quartz-community/reader-mode"
+    enabled: false
+  - source: "@quartz-community/cname"
+    enabled: false
+  # Tags under the title, as on the v4 site, instead of the properties box
+  - source: "@quartz-community/note-properties"
+    enabled: false
+  - source: "@quartz-community/tag-list"
+    enabled: true
+  - source: "@quartz-community/table-of-contents"
+    layout:
+      display: desktop-only
+  # No footer links. `extends` merges objects key by key, so `links: {}` would
+  # keep the default links: remove each one instead.
+  - source: "@quartz-community/footer"
+    options:
+      links:
+        GitHub: null
+        Discord Community: null
+  # Syntax highlighting with the Marble and PL/SQL grammars: a local fork of
+  # @quartz-community/syntax-highlighting (plugins/marble-syntax-highlighting)
+  - source: "@quartz-community/syntax-highlighting"
+    enabled: false
+  - source: ./plugins/marble-syntax-highlighting
+    enabled: true
+    options:
+      grammars:
+        - file: marble-syntax.json
+          name: marble
+          aliases: [plvc, ifs-marble]
+        - file: plsql-syntax.json
+          name: marble-plsql
+    order: 20
+  # Hand-written Marble navigation tree in place of the Explorer (plugins/marble-sidebar)
+  - source: "@quartz-community/explorer"
+    enabled: false
+  - source: ./plugins/marble-sidebar
+    enabled: true
+    order: 50
+    layout:
+      position: left
+      priority: 50

@@ -1,0 +1,48 @@
+{
+  "name": "marble-sidebar",
+  "version": "1.0.0",
+  "description": "Hand-written Marble reference navigation sidebar for Quartz",
+  "type": "module",
+  "license": "MIT",
+  "files": ["dist"],
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" },
+    "./components": { "types": "./dist/components/index.d.ts", "import": "./dist/components/index.js" },
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "sideEffects": false,
+  "scripts": { "build": "tsup" },
+  "peerDependencies": { "preact": "^10.0.0" },
+  "dependencies": {
+    "@quartz-community/types": "^1.0.0",
+    "@quartz-community/utils": "^1.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.0",
+    "preact": "^10.28.2",
+    "sass": "^1.97.3",
+    "tsup": "^8.5.0",
+    "typescript": "^5.9.3"
+  },
+  "engines": { "node": ">=22", "npm": ">=10.9.2" },
+  "quartz": {
+    "name": "marble-sidebar",
+    "displayName": "Marble Sidebar",
+    "category": "component",
+    "version": "1.0.0",
+    "quartzVersion": ">=5.0.0",
+    "dependencies": [],
+    "defaultOrder": 50,
+    "defaultEnabled": true,
+    "components": {
+      "MarbleSidebar": {
+        "displayName": "Marble Sidebar",
+        "defaultPosition": "left",
+        "defaultPriority": 50
+      }
+    }
+  },
+  "private": true
+}

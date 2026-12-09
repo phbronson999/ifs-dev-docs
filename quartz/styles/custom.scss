@@ -1,3 +1,9 @@
 @use "./variables.scss" as *;
 
 // put your custom CSS here!
+
+// The footer plugin always prints "Created with Quartz vX © year" in its first
+// paragraph. The v4 site removed that line, so hide it.
+footer > p:first-child {
+  display: none;
+}
