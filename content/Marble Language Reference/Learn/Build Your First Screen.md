@@ -17,6 +17,7 @@ related:
   - '[[Projection File Structure]]'
   - '[[Fragment]]'
   - '[[Model Your First Entity]]'
+  - '[[Build a Complete Feature]]'
 ---
 
 # Build Your First Screen
@@ -32,6 +33,8 @@ This tutorial walks through the files behind a typical IFS Cloud screen. By the 
 > - **A deployed `LeaveRequest` Base Server entity** with the attributes, keys and state machine used here. [[Model Your First Entity]] builds a minimal version.
 > - **The referenced entity.** `Employee` is a placeholder; there's no `Employee` entity in IFS core. Point the reference and the selector at an entity that exists.
 > - **A `.plsvc` implementation** of the `SubmitLeaveRequest` action.
+>
+> [[Build a Complete Feature]] builds the same feature with all of these in place.
 
 ---
 
@@ -163,6 +166,8 @@ action SubmitLeaveRequest {
 
 > [!tip] You Don't Write the PL/SQL Here
 > The `action` declaration is the contract. The PL/SQL implementation goes in the `.plsvc` file (same name as the projection). Writing that file is outside this tutorial's scope — here you're defining what the client can call.
+>
+> Until the `.plsvc` has a `Submit_Leave_Request___` procedure that calls the entity's PL/SQL, the action doesn't do anything. [[Build a Complete Feature#Step 6: Implement the Action|Build a Complete Feature, Step 6]] shows that file.
 
 ---
 

@@ -13,6 +13,7 @@ related:
   - '[[Entity (Base Server)]]'
   - '[[Attribute Control Flags]]'
   - '[[Build Your First Screen]]'
+  - '[[Build a Complete Feature]]'
   - '[[Thinking in Marble]]'
 ---
 
@@ -65,9 +66,7 @@ See [[Attribute Control Flags]] for what `KMI-L` and `A-IUL` mean.
 Save the `.entity` file. Developer Studio generates a set of files under "Generated Files," including a `.cre` (the raw `CREATE`/`ALTER` SQL for your new Cust-layer table/columns) alongside the `-Base.plsql`, `-Base.views`, and `-Base.storage` files. The `.cre` is not deployed automatically — you have to turn it into a `.cdb` and deploy that first:
 
 1. Right-click the **component** in Solution Explorer → **New → Database scripts → Database Change Script...**
-2. Name the script when prompted.
-   > [!todo] Confirm naming convention
-   > A real example seen was `020625_ConfigConvert_Config.cdb` (date + description + component). Verify the actual naming rule against [[Component Deployment Profile File]] and document it here.
+2. Name the script `<MMDDYY>_<Description>_<Component>.cdb` when prompted, for example `121026_LeaveRequest_Example.cdb`.
 3. This creates a new folder containing the empty `.cdb` (alongside a paired `.ins` file). Open the entity's generated `.cre` file and copy its SQL content into the new `.cdb`.
 4. Deploy the `.cdb` — not via the component-level "Generate and Deploy Modified Files..." or "Generate Code and Deploy Entire Component" actions, but by right-clicking the `.cdb` file itself.
    > [!todo] Confirm exact command name
