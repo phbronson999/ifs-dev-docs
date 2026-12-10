@@ -62,7 +62,7 @@ plugins:
       grammars:
         - file: marble-syntax.json
           name: marble
-          aliases: [plvc, ifs-marble]
+          aliases: [ plvc, ifs-marble ]
         - file: plsql-syntax.json
           name: marble-plsql
     order: 20
@@ -74,4 +74,13 @@ plugins:
     order: 50
     layout:
       position: left
+      priority: 50
+  # Backlinks with a collapsible header, as on the v4 site: a local fork of
+  # @quartz-community/backlinks (plugins/collapsible-backlinks)
+  - source: "@quartz-community/backlinks"
+    enabled: false
+  - source: ./plugins/collapsible-backlinks
+    enabled: true
+    layout:
+      position: right
       priority: 50

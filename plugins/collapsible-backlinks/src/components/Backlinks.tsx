@@ -1,0 +1,93 @@
+import type { QuartzComponent, QuartzComponentProps } from "@quartz-community/types";
+import { classNames } from "../util/lang";
+import { i18n } from "../i18n";
+import style from "./styles/backlinks.scss";
+import { resolveRelative, simplifySlug } from "../util/path";
+import OverflowListFactory from "./OverflowList";
+// @ts-expect-error - inline script import handled by the tsup inline-script loader
+import collapseScript from "./scripts/backlinks.inline";
+
+export interface BacklinksOptions {
+  hideWhenEmpty: boolean;
+}
+
+type QuartzComponentConstructor<Options extends object | undefined = undefined> = (
+  opts: Options,
+) => QuartzComponent;
+
+const defaultOptions: BacklinksOptions = {
+  hideWhenEmpty: true,
+};
+
+export interface BacklinkCandidate {
+  unlisted?: boolean;
+  links?: string[];
+  slug?: string;
+  frontmatter?: { title?: string };
+}
+
+export function selectBacklinkSources<T extends BacklinkCandidate>(
+  allFiles: T[],
+  currentSlug: string,
+): T[] {
+  return allFiles.filter((file) => file.unlisted !== true && file.links?.includes(currentSlug));
+}
+
+export default ((opts?: Partial<BacklinksOptions>) => {
+  const options: BacklinksOptions = { ...defaultOptions, ...opts };
+  const { id, OverflowList, overflowListAfterDOMLoaded } = OverflowListFactory();
+
+  const Backlinks: QuartzComponent = ({
+    fileData,
+    allFiles,
+    displayClass,
+    cfg,
+  }: QuartzComponentProps & { displayClass?: string }) => {
+    const slug = simplifySlug(fileData.slug as string);
+    const locale = cfg.locale ?? "en-US";
+    const backlinkFiles = selectBacklinkSources(allFiles as BacklinkCandidate[], slug);
+    if (options.hideWhenEmpty && backlinkFiles.length === 0) {
+      return null;
+    }
+    return (
+      <div class={classNames(displayClass, "backlinks")}>
+        {/* Collapsible header (carried over from the v4 site) */}
+        <button type="button" class="backlinks-header" aria-controls={id} aria-expanded={true}>
+          <h3>{i18n(locale).components.backlinks.title}</h3>
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="fold"
+          >
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+        <OverflowList>
+          {backlinkFiles.length > 0 ? (
+            backlinkFiles.map((f) => (
+              <li>
+                <a href={resolveRelative(fileData.slug as string, f.slug!)} class="internal">
+                  {f.frontmatter?.title}
+                </a>
+              </li>
+            ))
+          ) : (
+            <li>{i18n(locale).components.backlinks.noBacklinksFound}</li>
+          )}
+        </OverflowList>
+      </div>
+    );
+  };
+
+  Backlinks.css = style;
+  Backlinks.afterDOMLoaded = `${collapseScript}\n${overflowListAfterDOMLoaded}`;
+
+  return Backlinks;
+}) satisfies QuartzComponentConstructor;
