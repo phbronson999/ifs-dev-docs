@@ -202,7 +202,34 @@ selector ReferenceEmployeeSelector for Employee {
 
 ---
 
-## Step 7: Build the List Page
+## Step 7: Declare the Command
+
+The command wires a client button to the server action. Declare it now, next to the selector, so it's ready when the list uses it in Step 8. It goes in the `COMMANDS` section, after `MAIN PAGES` and just above `SELECTORS`:
+
+```marble
+--------------------------------- COMMANDS ----------------------------------
+
+command SubmitRequestCommand for LeaveRequest {
+   label   = "Submit Request";
+   mode    = SelectedRecords;
+   enabled = [Objstate = "Open"];   -- only enabled on Open requests
+
+   bulkexecute {
+      call SubmitLeaveRequest(RequestId, Company);
+   }
+}
+```
+
+- `mode = SelectedRecords` — the command appears when one or more rows are selected
+- `enabled = [Objstate = "Open"]` — grays out the button for already-submitted requests
+- `bulkexecute` — runs once per selected row; calls the action declared in the projection
+
+> [!note] `bulkexecute` vs `execute`
+> Use `bulkexecute` + `bulknavigate`/`call` when the command operates on multiple selected rows. Use `execute` when the command operates on a single record (e.g., from a form page). For commands triggered from a list, `bulkexecute` is almost always correct.
+
+---
+
+## Step 8: Build the List Page
 
 Add the page and its list to the client file. The page goes in `MAIN PAGES` and the list in `LISTS`, further down:
 
@@ -255,8 +282,7 @@ list LeaveRequestList for LeaveRequest {
       emphasis StateCancelled = [Objstate = "Rejected"];
    }
 
-   -- Command: appears as an action button on selected rows.
-   -- SubmitRequestCommand is declared in Step 9.
+   -- Command from Step 7: appears as an action button on selected rows
    command SubmitRequestCommand;
 }
 ```
@@ -266,7 +292,7 @@ list LeaveRequestList for LeaveRequest {
 
 ---
 
-## Step 8: Build the Detail Form
+## Step 9: Build the Detail Form
 
 Add the form page and its group. This is what the user sees after clicking a row. The page joins the list page in `MAIN PAGES`; the group goes in `GROUPS`:
 
@@ -322,33 +348,6 @@ group LeaveRequestGroup for LeaveRequest {
 
 > [!tip] `editable = [Objstate = "Open"]`
 > This pattern — locking all fields once a request is no longer Open — is the standard IFS form approach. The user can only edit fields while the record is in its initial state. After submission, the form becomes read-only automatically.
-
----
-
-## Step 9: Declare the Command
-
-The command wires the client button to the server action. Add it to the client file in the `COMMANDS` section, after `MAIN PAGES` and before `SELECTORS`:
-
-```marble
---------------------------------- COMMANDS ----------------------------------
-
-command SubmitRequestCommand for LeaveRequest {
-   label   = "Submit Request";
-   mode    = SelectedRecords;
-   enabled = [Objstate = "Open"];   -- only enabled on Open requests
-
-   bulkexecute {
-      call SubmitLeaveRequest(RequestId, Company);
-   }
-}
-```
-
-- `mode = SelectedRecords` — the command appears when one or more rows are selected
-- `enabled = [Objstate = "Open"]` — grays out the button for already-submitted requests
-- `bulkexecute` — runs once per selected row; calls the action declared in the projection
-
-> [!note] `bulkexecute` vs `execute`
-> Use `bulkexecute` + `bulknavigate`/`call` when the command operates on multiple selected rows. Use `execute` when the command operates on a single record (e.g., from a form page). For commands triggered from a list, `bulkexecute` is almost always correct.
 
 ---
 
@@ -547,11 +546,11 @@ list LeaveRequestList for LeaveRequest {
 | Action declaration | Step 4 |
 | Client file header | Step 5 |
 | LOV selector | Step 6 |
-| List with `orderby`, `editmode`, `fieldranking` | Step 7 |
-| `lov` with `description` | Step 7, Step 8 |
-| `badge` with `emphasis` | Step 7 |
-| Group with conditional `editable` | Step 8 |
-| `command` with `bulkexecute` and `call` | Step 9 |
+| `command` with `bulkexecute` and `call` | Step 7 |
+| List with `orderby`, `editmode`, `fieldranking` | Step 8 |
+| `lov` with `description` | Step 8, Step 9 |
+| `badge` with `emphasis` | Step 8 |
+| Group with conditional `editable` | Step 9 |
 | Navigator entry | Step 10 |
 
 ---
