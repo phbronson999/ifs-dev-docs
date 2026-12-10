@@ -51,8 +51,8 @@ export default ((opts?: Partial<BacklinksOptions>) => {
     }
     return (
       <div class={classNames(displayClass, "backlinks")}>
-        {/* Collapsible header (carried over from the v4 site) */}
-        <button type="button" class="backlinks-header" aria-controls={id} aria-expanded={true}>
+        {/* Collapsible header (carried over from the v4 site), collapsed by default */}
+        <button type="button" class="backlinks-header collapsed" aria-controls={id} aria-expanded={false}>
           <h3>{i18n(locale).components.backlinks.title}</h3>
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -69,7 +69,7 @@ export default ((opts?: Partial<BacklinksOptions>) => {
             <polyline points="6 9 12 15 18 9"></polyline>
           </svg>
         </button>
-        <OverflowList>
+        <OverflowList class="collapsed">
           {backlinkFiles.length > 0 ? (
             backlinkFiles.map((f) => (
               <li>

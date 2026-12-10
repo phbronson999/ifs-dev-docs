@@ -7,3 +7,12 @@
 footer > p:first-child {
   display: none;
 }
+
+// The table of contents dims entries for sections not yet scrolled to. The v4
+// site dimmed them to 0.35; the v5 plugin uses 0.8, so the fade barely shows.
+.toc ul.toc-content.overflow > li > a {
+  opacity: 0.35;
+  &.in-view {
+    opacity: 0.75;
+  }
+}
