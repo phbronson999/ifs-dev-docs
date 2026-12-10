@@ -155,14 +155,11 @@ action SubmitLeaveRequest {
    initialcheck none;
    parameter RequestId  Text;
    parameter Company    Text;
-
-   supportwarnings = [true];
 }
 ```
 
 - `initialcheck none` — skips the framework's default pre-save check (appropriate for workflow actions)
 - `parameter` lines — the data the client must pass when calling this action
-- `supportwarnings = [true]` — allows the PL/SQL implementation to return warnings the user can override
 
 > [!tip] You Don't Write the PL/SQL Here
 > The `action` declaration is the contract. The PL/SQL implementation goes in the `.plsvc` file (same name as the projection). Writing that file is outside this tutorial's scope — here you're defining what the client can call.
@@ -258,7 +255,8 @@ list LeaveRequestList for LeaveRequest {
       emphasis StateCancelled = [Objstate = "Rejected"];
    }
 
-   -- Command: appears as an action button on selected rows
+   -- Command: appears as an action button on selected rows.
+   -- SubmitRequestCommand is declared in Step 9.
    command SubmitRequestCommand;
 }
 ```
@@ -412,7 +410,6 @@ action SubmitLeaveRequest {
    initialcheck none;
    parameter RequestId  Text;
    parameter Company    Text;
-   supportwarnings = [true];
 }
 ```
 
