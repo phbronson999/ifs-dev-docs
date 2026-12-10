@@ -16,7 +16,6 @@ related:
   - '[[Client File Structure]]'
   - '[[Projection File Structure]]'
   - '[[Fragment]]'
-  - '[[Model Your First Entity]]'
   - '[[Build a Complete Feature]]'
 ---
 
@@ -30,7 +29,7 @@ This tutorial walks through the files behind a typical IFS Cloud screen. By the 
 > [!warning] What has to exist first
 > These files only build and run on top of things this tutorial doesn't create:
 > - **A real component.** `EXAMPLE` is a placeholder.
-> - **A deployed `LeaveRequest` Base Server entity** with the attributes, keys and state machine used here. [[Model Your First Entity]] builds a minimal version.
+> - **A deployed `LeaveRequest` Base Server entity** with the attributes, keys and state machine used here.
 > - **The referenced entity.** `Employee` is a placeholder; there's no `Employee` entity in IFS core. Point the reference and the selector at an entity that exists.
 > - **A `.plsvc` implementation** of the `SubmitLeaveRequest` action.
 >

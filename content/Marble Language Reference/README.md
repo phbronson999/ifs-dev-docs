@@ -80,9 +80,9 @@ New to IFS Cloud development? Follow this path in order.
 
 1. [[Thinking in Marble]] — the mental model: how the four layers relate, the three rules, and how to approach building a screen
 2. [[Glossary]] — definitions for every term used in this vault, with equivalents from React, SQL, and REST
-3. [[Model Your First Entity]] — build and deploy a minimal Base Server entity, then wrap it in a projection and a page
-4. [[Build Your First Screen]] — step-by-step tutorial: build a working list page, form, LOV, badge, and command from scratch
-5. [[Common Patterns]] — 18 named recipes for the scenarios that come up in almost every screen
+3. [[Build Your First Screen]] — step-by-step tutorial: how the projection and client files for a list page, form, LOV, badge, and command fit together
+4. [[Common Patterns]] — 18 named recipes for the scenarios that come up in almost every screen
+5. [[Build a Complete Feature]] — every file behind a working feature, from the Base Server entity and its state machine to the client. Best read last, after the rest of the documentation.
 
 ---
 

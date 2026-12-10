@@ -11,7 +11,6 @@ aliases:
   - end to end tutorial
 related:
   - '[[Build Your First Screen]]'
-  - '[[Model Your First Entity]]'
   - '[[Entity (Base Server)]]'
   - '[[Component Deployment Profile File]]'
   - '[[PL-SQL Annotations]]'
@@ -22,7 +21,7 @@ related:
 [[Build Your First Screen]] shows how the projection and client fit together, but it leans on things it doesn't create. This tutorial builds the same **Leave Request** feature from the bottom up, so every piece is real and the screen works at the end: the component dependency, the Base Server entity with its state machine, the table script, the PL/SQL, and then the projection, its `.plsvc` and the client.
 
 > [!info] Prerequisites
-> Read [[Build Your First Screen]] and [[Model Your First Entity]] first. This tutorial reuses their patterns and doesn't explain them again.
+> This tutorial is best followed after you've read the rest of this documentation. [[Build Your First Screen]] starts the learning path and this one ends it; in between, the notes on the client and projection layers, the [[Base Server Reference/README|Base Server Reference]] (entities, state machines, PL/SQL annotations) and the [[Deployment and Installation Reference/README|Deployment and Installation Reference]] cover the pieces this tutorial puts together. It reuses their patterns and doesn't explain them again.
 
 > [!warning] What This Tutorial Assumes
 > - Developer Studio is set up and connected to a Build Place or another test environment you can deploy to.
@@ -155,7 +154,14 @@ layer Cust;
 SEQUENCE LEAVE_REQUEST_SEQ IS INCREMENT BY 1 START WITH 1 NOCACHE;
 ```
 
-Then create the `.cdb`. Name it `<MMDDYY>_<Description>_<Component>.cdb`, for example `121026_LeaveRequest_Example.cdb`. Don't write its contents by hand: Developer Studio generates a `.cre` file from the entity and `.storage`, and you copy that into the `.cdb`. For this entity it creates the table, its primary key, the `ROWKEY` constraint and the sequence, each block between `[IFS COMPLETE BLOCK …]` comments and ending with `/`:
+Then create the `.cdb`. Don't write its contents by hand; copy them from the `.cre` that Developer Studio generates:
+
+1. Save the `.entity` and `.storage` files. Developer Studio generates a set of files under **Generated Files**, including a `.cre` with the SQL for the new table, next to the `-Base.plsql`, `-Base.views` and `-Base.storage` files.
+2. Right-click the **component** in Solution Explorer and choose **New → Database scripts → Database Change Script...**.
+3. Name it `<MMDDYY>_<Description>_<Component>.cdb`, for example `121026_LeaveRequest_Example.cdb`. Developer Studio creates the empty `.cdb` in a new folder, with a paired `.ins` file.
+4. Open the generated `.cre` and copy its SQL into the `.cdb`.
+
+For this entity the script creates the table, its primary key, the `ROWKEY` constraint and the sequence, each block between `[IFS COMPLETE BLOCK …]` comments and ending with `/`:
 
 ```sql
 --  Module : EXAMPLE
@@ -226,7 +232,10 @@ END;
 - The columns follow the entity's attributes in `UPPER_SNAKE` case. `ROWVERSION`, `ROWKEY` and `ROWSTATE` are framework columns every entity like this one needs; `ROWSTATE` exists because the entity has a state machine.
 - The primary key and `ROWKEY` constraints are named `<TABLE>_PK` and `<TABLE>_RK`.
 
-Deploy the `.cdb`, then generate and deploy the entity, as described in [[Model Your First Entity#Step 3: Build and Deploy|Model Your First Entity, Step 3]].
+Deploy the `.cdb` by right-clicking the `.cdb` file itself, not with the component-level **Generate and Deploy Modified Files...** or **Generate Code and Deploy Entire Component** actions. Then generate and deploy the entity. Once both are deployed, `LEAVE_REQUEST_TAB`, the `LEAVE_REQUEST` view and the `Leave_Request_API` package exist in your schema.
+
+> [!todo] Confirm the deploy command
+> The exact name of the context-menu action that deploys a single `.cdb` file hasn't been pinned down yet.
 
 ---
 
@@ -538,7 +547,6 @@ list LeaveRequestList for LeaveRequest {
 ## See Also
 
 - [[Build Your First Screen]] — the projection and client on their own
-- [[Model Your First Entity]] — a minimal entity, and how to deploy a `.cdb`
 - [[Entity (Base Server)]] — the full `.entity` syntax, including states
 - [[Component Deployment Profile File]] — `deploy.ini` sections
 - [[PL-SQL Annotations]] — `@Override`, `@Overtake` and `super`
