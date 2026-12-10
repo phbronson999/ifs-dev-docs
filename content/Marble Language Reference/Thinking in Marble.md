@@ -71,12 +71,12 @@ These three rules resolve almost every "why isn't this working?" question in Mar
 
 ### Rule 1: The Projection Defines Reality
 
-**Everything the client can show or do must be declared in the projection first.**
+**Everything the client can show or do must be exposed through the projection first.**
 
-If an attribute doesn't exist in the projection entity, the client cannot display it. If an action isn't declared in the projection, the client cannot call it. The projection is the single source of truth for what data exists and what operations are available. The client is purely a consumer.
+If the projection doesn't expose an attribute, the client cannot display it. Exposing an attribute doesn't always mean declaring it: an `entityset` for an entity makes every attribute declared on the Base Server entity available, so you declare attributes in the projection only for what the entity doesn't already provide. References aren't exposed this way: a reference on the Base Server entity is there for data integrity, and the client can't use it unless the projection declares it. The exception is a column the reference brings into the entity with `use`, which is exposed like any other attribute. If an action isn't declared in the projection, the client cannot call it. The projection is the single source of truth for what data exists and what operations are available. The client is purely a consumer.
 
 > [!note] Compare to React/GraphQL
-> This is the same constraint as a GraphQL schema — your React component can only query fields that exist in the schema. Marble's projection is the schema. You can't ask for data that hasn't been declared.
+> This is the same constraint as a GraphQL schema — your React component can only query fields that exist in the schema. Marble's projection is the schema. You can't ask for data that the projection doesn't expose.
 
 ### Rule 2: One Client, One Projection
 
@@ -103,11 +103,9 @@ EmployeeAbsence.client
 │       ↓
 │   EmployeeAbsence.projection
 │       ├── entityset EmployeeAbsenceSet for EmployeeAbsence
-│       ├── entity EmployeeAbsence {
-│       │       attribute EmployeeId   Text;
-│       │       attribute AbsenceType  Text;
-│       │       attribute StartDate    Date;
-│       │       attribute Objstate     Text;
+│       │       ← exposes EmployeeId, AbsenceType, StartDate, Objstate
+│       │         from the EmployeeAbsence Base Server entity
+│       ├── @Override entity EmployeeAbsence {
 │       │       reference AbsenceTypeRef(AbsenceType) to AbsenceType(Code);
 │       │   }
 │       └── action ApproveAbsence(AbsenceId Text);
@@ -123,15 +121,17 @@ EmployeeAbsence.client
 │               └── command ApproveCommand        ← calls action ApproveAbsence
 ```
 
-Every line in the client has a corresponding declaration in the projection. There is no magic — every connection is explicit and traceable.
+Every line in the client traces back to something the projection exposes, either declared in the projection or available from the Base Server entity behind an entityset.
 
 ---
 
 ## Fragment: The Bridge
 
-A `.fragment` file is the one exception to "one client, one projection." It contains **both** a `CLIENT FRAGMENTS` section and a `PROJECTION FRAGMENTS` section in the same file. It is the primary reuse mechanism in Marble.
+A `.fragment` file is the one exception to "one client, one projection." It contains **both** a `CLIENT FRAGMENTS` section and a `PROJECTION FRAGMENTS` section in the same file.
 
-The most common fragment is the **selector fragment** — it packages an entityset (projection side) and a selector UI component (client side) together, so any screen that needs a LOV dropdown can include the fragment and use it immediately.
+IFS describes fragments as a way to reuse code across clients and projections, and they are just as useful for organizing it. A page, an assistant, or a group of related functionality can each live in its own fragment, and higher-level clients and projections include them to bring a functional area together. Splitting a large process into fragments keeps each part in its own compartment, even when every part serves the same process.
+
+IFS core uses fragments heavily for **selectors**. A selector fragment packages an entityset (projection side) and a selector UI component (client side) together, so any screen that needs a LOV dropdown can include the fragment and use it immediately.
 
 ```marble
 AbsenceTypeLovSelector.fragment
@@ -146,7 +146,7 @@ The client includes it with `include fragment AbsenceTypeLovSelector;`, then use
 lov AbsenceTypeRef with ReferenceAbsenceTypeLovSelector { ... }
 ```
 
-Both the entityset and the selector it needs come from the single fragment file. This is why LOVs "just work" once a fragment is included — there is no separate lookup; the fragment wires both sides.
+Both the entityset and the selector it needs come from the single fragment file. This is why the LOV "just works" once that fragment is included — there is no separate lookup; the fragment wires both sides.
 
 > [!note] Compare to React
 > A selector fragment is like a shared React component in a component library: someone wrote the component once (projection + client together), and you import it wherever you need a dropdown for that entity. You don't rebuild the dropdown per screen.
@@ -175,10 +175,10 @@ Start at step 1. Skipping to step 4 means you will hit the projection wall at ev
 |----------|--------------|
 | What does this screen show? | `.client` — the page and list/group declarations |
 | What data is it working with? | `.projection` — the entity and entityset |
-| What attributes exist on the entity? | Projection's `entity` block |
+| What attributes exist on the entity? | The Base Server entity behind the entityset, plus any projection `entity` block |
 | What does this command do? | The `execute { }` block in the client; the `action` in the projection |
 | Where is the PL/SQL? | `.plsvc` file — same name as the projection |
-| What is this LOV pulling from? | The selector fragment named in `with Reference<X>Selector` |
+| What is this LOV pulling from? | The projection reference behind the `lov`, and the selector named in `with Reference<X>Selector` (in the client or an included fragment) |
 | Why is this field read-only? | The `editable`/`insertable` flags on the attribute in the projection |
 
 The tracing pattern is always: **client → projection → service**. Start at the UI, follow the declaration name, find the server implementation.
@@ -188,10 +188,10 @@ The tracing pattern is always: **client → projection → service**. Start at t
 ## Common Mental Model Errors
 
 > [!warning] "I'll just add this field in the client"
-> You can't. A `field SomeName` in the client requires `attribute SomeName` in the projection entity. Add the attribute to the projection first, then the field in the client.
+> You can't. A `field SomeName` in the client requires the projection to expose `SomeName`. If it isn't already on the Base Server entity behind the entityset, add the attribute to the projection first, then the field in the client.
 
 > [!warning] "The LOV dropdown is empty"
-> Three things must all be present simultaneously: (1) the projection declares `reference RefName(...) to TargetEntity(...)`, (2) the client includes `include fragment TargetEntitySelector;`, and (3) that fragment file exists. All three, or nothing. Missing any one produces an empty or broken dropdown.
+> Check that the projection declares `reference RefName(...) to TargetEntity(...)` and that the selector named in `with` exists, either in the client or in an included fragment. A missing piece produces an empty or broken dropdown.
 
 > [!warning] "My command calls the action but nothing happens"
 > The most common cause: the parameter types in `call ActionName(Param1, Param2)` don't match the projection's `action ActionName(Param1 Text, Param2 Number)` declaration. A type mismatch silently fails. Check the parameter names and types exactly.
@@ -200,7 +200,7 @@ The tracing pattern is always: **client → projection → service**. Start at t
 > The projection's attribute has `editable = [false]` or `insertable = [false]`. The client's `editable` property can make a field *more restrictive* than the projection allows, but it cannot make a field *less restrictive*. If the server says read-only, the client cannot override it.
 
 > [!warning] "I'm editing the `.client` file but my LOV shows the wrong list"
-> You're likely looking at the wrong side. LOV data comes from the entityset declared in the **selector fragment**, not from the client. Find the fragment named in `with Reference<X>Selector` and check its entityset definition.
+> You're likely looking at the wrong side. LOV data comes from the projection, not from the client layout. If the selector comes from a fragment, check the entityset in that fragment's `PROJECTION FRAGMENTS` section.
 
 ---
 
@@ -212,8 +212,9 @@ The tracing pattern is always: **client → projection → service**. Start at t
 | Write your first client file | [[Client File Structure]] |
 | Write your first projection file | [[Projection File Structure]] |
 | Build a list page | [[Pages]] → [[List]] |
-| Build a dialog | [[Dialog]] → [[Virtual]] |
+| Build a dialog | [[Dialog]] → [[Structure]] |
 | Build a multi-step wizard | [[Assistant]] → [[Virtual]] |
-| Understand LOV dropdowns end-to-end | [[Fragment]] → [[References and Arrays]] → [[Fields and LOV]] |
+| Understand LOV dropdowns end-to-end | [[References and Arrays]] → [[Fields and LOV]] |
+| Organize code into sections you can reuse | [[Fragment]] |
 | Add a command button | [[Commands and Expressions]] → [[Action]] |
 | Add status colors | [[Emphasis and Colors]] |

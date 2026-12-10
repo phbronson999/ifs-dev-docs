@@ -37,7 +37,7 @@ In Developer Studio, use **New → Entity**. Name it `LeaveRequest`.
 
 ```marble
 entityname  LeaveRequest;
-component   MYCOMP;
+component   EXAMPLE;
 layer       Cust;
 description "Employee leave request";
 ```
@@ -83,35 +83,19 @@ Once both are deployed, `LEAVE_REQUEST_TAB` and the `LEAVE_REQUEST` view exist i
 Create `LeaveRequest.projection`:
 
 ```marble
-component MYCOMP;
+component EXAMPLE;
 layer Cust;
 projection LeaveRequestHandling;
 
+entityset LeaveRequestSet for LeaveRequest;
+
+@Override
 entity LeaveRequest {
    crud = Read, Create, Update, Delete;
-
-   attribute RequestId Number {
-      label    = "Request ID";
-      editable = [false];
-   }
-   attribute LeaveType Text {
-      label = "Leave Type";
-   }
-   attribute StartDate Date {
-      label = "Start Date";
-   }
-   attribute EndDate Date {
-      label = "End Date";
-   }
-   attribute Reason LongText {
-      label = "Reason";
-   }
-
-   keys RequestIdKey = RequestId;
 }
-
-entityset LeaveRequestSet for LeaveRequest;
 ```
+
+The entityset exposes every attribute and key from Step 2, so the projection doesn't redeclare them. The `@Override` block only adds what the Base Server entity doesn't set: here, `crud` to allow creating, editing and deleting rows from the page.
 
 ---
 
@@ -120,7 +104,7 @@ entityset LeaveRequestSet for LeaveRequest;
 Create `LeaveRequest.client`:
 
 ```marble
-component MYCOMP;
+component EXAMPLE;
 layer Cust;
 client LeaveRequest;
 projection LeaveRequestHandling;

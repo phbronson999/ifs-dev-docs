@@ -21,10 +21,17 @@ related:
 
 # Build Your First Screen
 
-This tutorial builds a complete, working IFS Cloud screen from scratch. By the end you will have written a projection file, a fragment, and a client file that together produce a navigable list page with a detail form, a LOV dropdown, a badge, and a command button.
+This tutorial walks through the files behind a typical IFS Cloud screen. By the end you will have written a projection file and a client file for a list page with a detail form, a LOV dropdown, a badge, and a command button. It shows how those pieces fit together; on their own, these files don't produce a working screen.
 
 > [!info] Prerequisites
 > Read [[Thinking in Marble]] first. This tutorial assumes you understand the four-layer stack and the three rules. If a term is unfamiliar, check the [[Glossary]].
+
+> [!warning] What has to exist first
+> These files only build and run on top of things this tutorial doesn't create:
+> - **A real component.** `EXAMPLE` is a placeholder.
+> - **A deployed `LeaveRequest` Base Server entity** with the attributes, keys and state machine used here. [[Model Your First Entity]] builds a minimal version.
+> - **The referenced entity.** `Employee` is a placeholder; there's no `Employee` entity in IFS core. Point the reference and the selector at an entity that exists.
+> - **A `.plsvc` implementation** of the `SubmitLeaveRequest` action.
 
 ---
 
@@ -66,10 +73,9 @@ You will build this in ten steps. Each step shows exactly what to add and why.
 | File | Type | Purpose |
 |------|------|---------|
 | `LeaveRequest.projection` | Projection | Data contract: entity, entityset, reference, action |
-| `EmployeeSelector.fragment` | Fragment | Reusable employee LOV (projection + client sides) |
-| `LeaveRequest.client` | Client | UI: list page, form page, navigator entry, command |
+| `LeaveRequest.client` | Client | UI: employee selector, list page, form page, navigator entry, command |
 
-In a real project, the selector fragment likely already exists — you would just include it. Here you'll write it yourself to understand what's inside.
+The employee LOV's selector goes straight in the client file. IFS core often packages selectors in [[Fragment|fragments]] so many screens can share them, but for one screen a separate fragment is just an extra file.
 
 ---
 
@@ -77,14 +83,12 @@ In a real project, the selector fragment likely already exists — you would jus
 
 Every screen starts with the projection. Create `LeaveRequest.projection`.
 
-The file always opens with the same five header lines:
+The file opens with three header lines:
 
 ```marble
-component MYCOMP;             -- the IFS component this belongs to
+component EXAMPLE;             -- the IFS component this belongs to
 layer Cust;                   -- Cust = customization layer (your code)
 projection LeaveRequestHandling;  -- name used by client files
-
-include fragment EmployeeSelector;   -- we'll write this in Step 3
 ```
 
 > [!note] `layer Cust`
@@ -94,53 +98,27 @@ include fragment EmployeeSelector;   -- we'll write this in Step 3
 
 ## Step 2: Define the Entity
 
-The entity declares the data shape. Add this to your projection file:
+The `LeaveRequest` Base Server entity already defines the data. Its attributes and keys (`RequestId`, `Company`, `EmployeeId`, `LeaveType`, `StartDate`, `EndDate`, `Reason`, `Objstate`) are exposed once Step 3 adds an entityset, so the projection doesn't redeclare them. Add an `@Override` block only for what you need to add or change:
 
 ```marble
+@Override
 entity LeaveRequest {
    crud = Read, Create, Update, Delete;
 
-   attribute RequestId      Text {
-      label = "Request ID";
-   }
-   attribute Company        Text {
-      label = "Company";
-   }
-   attribute EmployeeId     Text {
+   attribute EmployeeId Text {
       label = "Employee";
    }
-   attribute LeaveType      Text {
-      label = "Leave Type";
-   }
-   attribute StartDate      Date {
-      label = "Start Date";
-   }
-   attribute EndDate        Date {
-      label = "End Date";
-   }
-   attribute Reason         LongText {
-      label = "Reason";
-      editable = [true];
-   }
-   attribute Objstate       Text {
-      label = "Status";
-      editable = [false];
-   }
-   attribute ObjstateDbVal  Text;   -- needed for state machine operations
 
    reference EmployeeRef(Company, EmployeeId) to Employee(Company, EmployeeId);
-
-   keys CompanyKey = Company, RequestIdKey = RequestId;
 }
 ```
 
 **What each part does:**
 
+- `@Override entity LeaveRequest` — builds on the Base Server entity instead of defining a new one
 - `crud = Read, Create, Update, Delete` — enables all four operations on the list and form
-- Each `attribute` line declares one column. The name, type, and label are all you need to start.
-- `editable = [false]` on `Objstate` — the status is controlled by actions, not direct editing
-- `reference EmployeeRef(...)` — declares the foreign key that the employee LOV will use
-- `keys` — tells the framework which attributes uniquely identify one record
+- `attribute EmployeeId` — changes one attribute for this projection (here, its label). The name and type match the Base Server attribute.
+- `reference EmployeeRef(...)` — references on the Base Server entity aren't exposed automatically, so the employee LOV needs this one declared here
 
 > [!tip] Types at a Glance
 > `Text` = VARCHAR, `Number` = numeric, `Date` = date only, `Timestamp` = date+time, `Boolean` = yes/no, `LongText` = multi-line text (CLOB equivalent).
@@ -185,58 +163,37 @@ action SubmitLeaveRequest {
 
 ---
 
-## Step 5: Write the Employee Selector Fragment
+## Step 5: Create the Client File
 
-This fragment provides the employee LOV. Create `EmployeeSelector.fragment`.
-
-A fragment always has two sections — projection side first, then client side:
+Create `LeaveRequest.client`. The header names the client and the projection it consumes:
 
 ```marble
-component MYCOMP;
-layer Cust;
-
------------------------------ PROJECTION FRAGMENTS ----------------------------
-
--- Exposes a read-only employee list for LOV lookups:
-query EmployeeSelector for Employee {
-   where = "OBJSTATE_DB = 'Active'";   -- only active employees
-}
-
-entityset EmployeeSelectorSet for EmployeeSelector;
-
------------------------------- CLIENT FRAGMENTS --------------------------------
-
--- The selector UI component — this is what `with ReferenceEmployeeSelector` refers to:
-selector ReferenceEmployeeSelector for EmployeeSelectorSet {
-   static EmployeeId;          -- the "code" column shown in the LOV field
-   static Name;                -- the description shown next to the code
-   static Company;
-}
-```
-
-**Why two sections?**
-The fragment must satisfy both sides of the contract at once. When the client `include`s this fragment, it gets the entityset (data) AND the selector component (UI) in one file. See [[Fragment]] for the full explanation.
-
-> [!note] Naming Convention
-> The selector is named `ReferenceEmployeeSelector` — the `Reference` prefix is the IFS convention for LOV selectors. This name is what the client uses in `lov EmployeeRef with ReferenceEmployeeSelector`.
-
----
-
-## Step 6: Create the Client File
-
-Create `LeaveRequest.client`. The header declares which projection it consumes and which fragments it needs:
-
-```marble
-component MYCOMP;
+component EXAMPLE;
 layer Cust;
 client LeaveRequest;
 projection LeaveRequestHandling;
-
-include fragment EmployeeSelector;   -- makes ReferenceEmployeeSelector available
 ```
 
-> [!warning] `client` and `projection` Names Must Match
-> The name after `client` and after `projection` must be identical. They're the binding key — the framework uses this to link the two files. A mismatch causes a build error.
+> [!note] Client and Projection Names
+> The `projection` line must name an existing projection. The client's own name doesn't have to match it: IFS core pairs `client AddCompanySites;` with `projection AddCompanySitesHandling;`, for example.
+
+---
+
+## Step 6: Add the Employee Selector
+
+The employee LOV needs a selector: the dropdown that lists employees to pick from. Add it to the client file:
+
+```marble
+selector ReferenceEmployeeSelector for Employee {
+   static EmployeeId;          -- the "code" column shown in the LOV field
+   static Name;                -- the description shown next to the code
+}
+```
+
+`for Employee` names the entity the `EmployeeRef` reference points to. The projection's reference is all the data side needs; no extra entityset or query is required.
+
+> [!note] Naming Convention
+> The selector is named `ReferenceEmployeeSelector` — the `Reference` prefix is the IFS convention for LOV selectors. This name is what the client uses in `lov EmployeeRef with ReferenceEmployeeSelector`.
 
 ---
 
@@ -413,51 +370,24 @@ navigator {
 
 ## The Complete Files
 
-Here are the three final files as they stand after all ten steps.
+Here are the two final files as they stand after all ten steps.
 
 ### `LeaveRequest.projection`
 
 ```marble
-component MYCOMP;
+component EXAMPLE;
 layer Cust;
 projection LeaveRequestHandling;
 
-include fragment EmployeeSelector;
-
+@Override
 entity LeaveRequest {
    crud = Read, Create, Update, Delete;
 
-   attribute RequestId      Text {
-      label = "Request ID";
-   }
-   attribute Company        Text {
-      label = "Company";
-   }
-   attribute EmployeeId     Text {
+   attribute EmployeeId Text {
       label = "Employee";
    }
-   attribute LeaveType      Text {
-      label = "Leave Type";
-   }
-   attribute StartDate      Date {
-      label = "Start Date";
-   }
-   attribute EndDate        Date {
-      label = "End Date";
-   }
-   attribute Reason         LongText {
-      label = "Reason";
-      editable = [true];
-   }
-   attribute Objstate       Text {
-      label = "Status";
-      editable = [false];
-   }
-   attribute ObjstateDbVal  Text;
 
    reference EmployeeRef(Company, EmployeeId) to Employee(Company, EmployeeId);
-
-   keys CompanyKey = Company, RequestIdKey = RequestId;
 }
 
 entityset LeaveRequestSet for LeaveRequest;
@@ -470,38 +400,13 @@ action SubmitLeaveRequest {
 }
 ```
 
-### `EmployeeSelector.fragment`
-
-```marble
-component MYCOMP;
-layer Cust;
-
------------------------------ PROJECTION FRAGMENTS ----------------------------
-
-query EmployeeSelector for Employee {
-   where = "OBJSTATE_DB = 'Active'";
-}
-
-entityset EmployeeSelectorSet for EmployeeSelector;
-
------------------------------- CLIENT FRAGMENTS --------------------------------
-
-selector ReferenceEmployeeSelector for EmployeeSelectorSet {
-   static EmployeeId;
-   static Name;
-   static Company;
-}
-```
-
 ### `LeaveRequest.client`
 
 ```marble
-component MYCOMP;
+component EXAMPLE;
 layer Cust;
-client LeaveRequestHandling;
+client LeaveRequest;
 projection LeaveRequestHandling;
-
-include fragment EmployeeSelector;
 
 --------------------------------- COMMANDS ------------------------------------
 
@@ -512,6 +417,13 @@ command SubmitRequestCommand for LeaveRequest {
    bulkexecute {
       call SubmitLeaveRequest(RequestId, Company);
    }
+}
+
+--------------------------------- SELECTORS -----------------------------------
+
+selector ReferenceEmployeeSelector for Employee {
+   static EmployeeId;
+   static Name;
 }
 
 ----------------------------------- LISTS -------------------------------------
@@ -617,11 +529,11 @@ navigator {
 | Concept | Where it appeared |
 |---------|------------------|
 | Projection file structure | Step 1 |
-| Entity with attributes and types | Step 2 |
+| `@Override` entity: `crud`, attribute change, reference | Step 2 |
 | Entityset | Step 3 |
 | Action declaration | Step 4 |
-| Fragment (both sections) | Step 5 |
-| Client file header + `include fragment` | Step 6 |
+| Client file header | Step 5 |
+| LOV selector | Step 6 |
 | List with `orderby`, `editmode`, `fieldranking` | Step 7 |
 | `lov` with `description` | Step 7, Step 8 |
 | `badge` with `emphasis` | Step 7 |
@@ -638,7 +550,7 @@ This tutorial builds the most common screen pattern. These topics go deeper:
 | Topic | Reference |
 |-------|-----------|
 | Validate commands (onChange recalculation) | [[Fields and LOV]] |
-| Dialog for data entry | [[Dialog]] + [[Virtual]] |
+| Dialog for data entry | [[Dialog]] + [[Structure]] |
 | Multi-step assistant wizard | [[Assistant]] + [[Virtual]] |
 | Master-detail with nested lists | [[List]] → Bind section |
 | Charts and calendar views | [[Charts]], [[Data Views]] |
@@ -650,11 +562,8 @@ This tutorial builds the most common screen pattern. These topics go deeper:
 
 ## Common First-Screen Errors
 
-> [!warning] `include fragment` is missing
-> If the LOV dropdown is empty or the build fails with an unknown selector error, you've forgotten `include fragment EmployeeSelector;` in either the projection file or the client file — it must be in **both**.
-
-> [!warning] `client` and `projection` names don't match
-> `client LeaveRequestHandling;` and `projection LeaveRequestHandling;` must be identical. A mismatch means the framework can't link the files and the screen won't build.
+> [!warning] Build fails with an unknown selector
+> The name after `with` in `lov EmployeeRef with ReferenceEmployeeSelector` must match a `selector` declared in the client, or in a fragment the client includes.
 
 > [!warning] Page loads all records on open
 > You forgot `startupmode = search;` on the list page. Add it to any page bound to a high-volume entity.

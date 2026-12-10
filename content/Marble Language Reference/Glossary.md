@@ -87,11 +87,8 @@ The customer customization layer. Files in the `Cust` layer can extend or replac
 
 ## D
 
-**Dataview** `[Cross-cutting]`
-An Obsidian plugin that renders live query results as tables inside notes. Used in this vault's README files to auto-generate indexes of notes by tag. Queries use `FROM #tag` syntax. Not an IFS concept — specific to this documentation vault.
-
 **Dialog** `[Client]`
-A modal overlay screen. Declared with `dialog <Name>` in the client. Backed by a [[Virtual Entity]] or [[Structure]] in the projection. Opened by a command using `assistant` or `dialog` syntax. Used for data entry that doesn't warrant a full page. See [[Dialog]].
+A modal overlay screen. Declared with `dialog <Name>` in the client. Backed by a [[Structure]] in the projection. Opened by a command using `assistant` or `dialog` syntax. Used for data entry that doesn't warrant a full page. See [[Dialog]].
 
 ---
 
@@ -252,13 +249,6 @@ A boolean expression on any client control — `visible = [SomeAttr != null]` �
 
 ---
 
-## W
-
-**Wikilink** `[Cross-cutting]`
-Obsidian's internal link syntax: `[[Note Name]]`. Used throughout this vault to link related notes. Obsidian resolves wikilinks by file name, not file path — links survive folder moves. Not an IFS concept; specific to this documentation vault.
-
----
-
 ## Quick Reference: Client Term Equivalents
 
 | Marble term | React equivalent | SQL/REST equivalent |
@@ -280,5 +270,5 @@ Obsidian's internal link syntax: `[[Note Name]]`. Used throughout this vault to 
 | `array` | child collection prop | one-to-many JOIN |
 | `fragment` | shared component | — |
 | `emphasis` | `color` / `variant` prop | — |
-| `ETag = null` | `isNew` / `!record.id` | WHERE id IS NULL |
+| `isNew` / `ETag = null` | `!record.id` | WHERE id IS NULL |
 | `Objstate` | `status` field | state machine column |
