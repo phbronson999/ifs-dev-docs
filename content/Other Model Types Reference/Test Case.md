@@ -10,7 +10,7 @@ aliases:
   - projectiontest
   - testsuite
 related:
-  - '[[IFS Base Server Reference]]'
+  - '[[Base Server Reference/README|IFS Base Server Reference]]'
 ---
 
 # Test Case
@@ -60,5 +60,5 @@ Each `test { }` block exercises the projection's entities/actions/functions dire
 
 ## See Also
 
-- [[IFS Base Server Reference]] — the `.plsql`/`.plsvc` layers these tests exercise
+- [[Base Server Reference/README|IFS Base Server Reference]] — the `.plsql`/`.plsvc` layers these tests exercise
 - Real examples: `accrul/test/accrul/database/*.pltst`, `fndbas/test/fndbas/database/LobbyDatasourceConfiguration.plsvt`

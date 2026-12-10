@@ -15,13 +15,13 @@ aliases:
   - install.tem location
 related:
   - '[[Component Deployment Profile File]]'
-  - '[[IFS Base Server Reference]]'
-  - '[[IFS Marble Language Reference]]'
+  - '[[Base Server Reference/README|IFS Base Server Reference]]'
+  - '[[Marble Language Reference/README|IFS Marble Language Reference]]'
 ---
 
 # Component Folder and File Structure
 
-Every IFS Cloud **component** checkout (e.g. `shpord`, `fndbas`, `taxled`) follows the same top-level folder layout on disk. [[Component Deployment Profile File|deploy.ini]] documents *how* a component is versioned and installed, and [[IFS Base Server Reference]] / [[IFS Marble Language Reference]] document *what's inside* a `.entity` or `.client` file — but neither documents *where in the folder tree* a given file type physically lives. This note fills that gap: the physical map of a component's checkout, including several build/delivery folders that IFS ships and consumes but doesn't document publicly.
+Every IFS Cloud **component** checkout (e.g. `shpord`, `fndbas`, `taxled`) follows the same top-level folder layout on disk. [[Component Deployment Profile File|deploy.ini]] documents *how* a component is versioned and installed, and [[Base Server Reference/README|IFS Base Server Reference]] / [[Marble Language Reference/README|IFS Marble Language Reference]] document *what's inside* a `.entity` or `.client` file — but neither documents *where in the folder tree* a given file type physically lives. This note fills that gap: the physical map of a component's checkout, including several build/delivery folders that IFS ships and consumes but doesn't document publicly.
 
 > [!info] Ordinary components vs. the platform component
 > The [Top-Level Layout](#top-level-layout) below is the structure common to every component, verified against `shpord`, `taxled`, and `fndbas` alike. `fndbas` (Foundation1) is also the **platform component** — it additionally ships the Ant/Helm build and installer tooling, integration/replication infrastructure, and workflow definitions used to build and install *all* of IFS Cloud. Those extra folders are real, but they're specific to `fndbas` acting as the platform component, not something every component has — they're broken out separately under [Platform-Component Additions](#platform-component-additions-seen-only-in-fndbas).
@@ -115,9 +115,9 @@ A single **flat** folder — no subfolders — holding every Marble model file f
 
 | Extension | Documented in |
 |---|---|
-| `.client`, `.fragment` | [[IFS Marble Language Reference]] → Client |
-| `.projection` | [[IFS Marble Language Reference]] → Projection |
-| `.entity`, `.enumeration`, `.utility`, `.overview` | [[IFS Base Server Reference]] |
+| `.client`, `.fragment` | [[Marble Language Reference/README|IFS Marble Language Reference]] → Client |
+| `.projection` | [[Marble Language Reference/README|IFS Marble Language Reference]] → Projection |
+| `.entity`, `.enumeration`, `.utility`, `.overview` | [[Base Server Reference/README|IFS Base Server Reference]] |
 | `.filter` | Reusable named query filter, referenced from `.projection`/`.client` files |
 | `.report` | Report model declaration — the design-time counterpart to the `.rdl`/`.xsd` pair under `server/reports/` and the `.rdf` under `source/<component>/database/` |
 | `.dimension`, `.fact` | BI model declarations — the design-time counterpart to the `.cre`/`.apv`/`.ins` files under `source/<component>/database/BIServices/` |
@@ -134,7 +134,7 @@ PL/SQL and generated SQL, keyed by Logical Unit or projection name:
 
 | Extension | Pairs with | Created by |
 |---|---|---|
-| `.plsql`, `.views`, `.storage` | `<Name>.entity` in `model/` | Skeleton **generated** by Developer Studio from the entity model; business logic then hand-written into the generated `.plsql`. See [[IFS Base Server Reference]]. |
+| `.plsql`, `.views`, `.storage` | `<Name>.entity` in `model/` | Skeleton **generated** by Developer Studio from the entity model; business logic then hand-written into the generated `.plsql`. See [[Base Server Reference/README|IFS Base Server Reference]]. |
 | `.plsvc` | `<Name>Handling.projection` in `model/` | Skeleton generated when a projection action/function is given a PL/SQL server implementation; body hand-written. |
 | `.rdf` | `<Name>.report` in `model/`, `<Name>Rep.rdl`/`.xsd` in `server/reports/` | **Fully generated** — its header literally reads *"This file is generated and will be overwritten at next model change."* Don't hand-edit. |
 | `.upg` | Listed in `deploy.ini`'s `[<component>Upgrade]` | Hand-written upgrade script, one per version-to-version step. See [[Component Deployment Profile File]]. |
@@ -153,7 +153,7 @@ Java implementations for projection actions/functions/stream handlers, used inst
 
 ## `server/`
 
-Everything under `server/` is delivery/runtime content — none of it is a Marble source file, and none of it is documented under [[IFS Marble Language Reference]] or [[IFS Base Server Reference]].
+Everything under `server/` is delivery/runtime content — none of it is a Marble source file, and none of it is documented under [[Marble Language Reference/README|IFS Marble Language Reference]] or [[Base Server Reference/README|IFS Base Server Reference]].
 
 ### `server/lobby/`
 
@@ -298,6 +298,6 @@ fndbas/
 ## See Also
 
 - [[Component Deployment Profile File]] — `deploy.ini`, the file that ties `.upg`, `POST_*.sql`, and `[ObsoleteFilesRemove]` entries back to specific files in this tree
-- [[IFS Base Server Reference]] — the content format of `.entity`, `.enumeration`, `.utility`, `.plsql`, `.views`, `.storage`
-- [[IFS Marble Language Reference]] — the content format of `.client`, `.projection`, `.fragment`
+- [[Base Server Reference/README|IFS Base Server Reference]] — the content format of `.entity`, `.enumeration`, `.utility`, `.plsql`, `.views`, `.storage`
+- [[Marble Language Reference/README|IFS Marble Language Reference]] — the content format of `.client`, `.projection`, `.fragment`
 - [[README|Deployment and Installation Reference]] — section index

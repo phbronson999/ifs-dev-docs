@@ -8,7 +8,7 @@ aliases:
   - app
   - .app
 related:
-  - '[[IFS Marble Language Reference]]'
+  - '[[Marble Language Reference/README|IFS Marble Language Reference]]'
 ---
 
 # Mobile App Model
@@ -73,4 +73,4 @@ This is one of the more substantial DSLs found in this pass — comparable in sc
 
 ## See Also
 
-- [[IFS Marble Language Reference]] — the `.client` model every `clientmodel` line points at
+- [[Marble Language Reference/README|IFS Marble Language Reference]] — the `.client` model every `clientmodel` line points at

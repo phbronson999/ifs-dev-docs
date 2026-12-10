@@ -9,7 +9,7 @@ aliases:
   - .bo
   - businessobject
 related:
-  - '[[IFS Base Server Reference]]'
+  - '[[Base Server Reference/README|IFS Base Server Reference]]'
 ---
 
 # Business Object Model
@@ -47,4 +47,4 @@ A ==Business Object Model== (Marble language `bo`, file extension `.bo`) groups 
 
 ## See Also
 
-- [[IFS Base Server Reference]] — the individual `.entity` Logical Units a Business Object groups together
+- [[Base Server Reference/README|IFS Base Server Reference]] — the individual `.entity` Logical Units a Business Object groups together

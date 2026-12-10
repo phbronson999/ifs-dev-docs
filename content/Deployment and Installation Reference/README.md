@@ -9,7 +9,7 @@ aliases:
   - Deployment Reference
   - Installation Reference
 related:
-  - '[[IFS Base Server Reference]]'
+  - '[[Base Server Reference/README|IFS Base Server Reference]]'
 ---
 
 # IFS Deployment and Installation Reference
@@ -64,5 +64,5 @@ views:
 
 - [[Component Deployment Profile File]] — the `deploy.ini` reference: sections, syntax, version/upgrade chains
 - [[Component Folder and File Structure]] — the physical folder/file layout of a component checkout, including delivery-only folders like `server/reports/images/` and `server/lobby/`
-- [[IFS Base Server Reference]] — the entities, enumerations, and PL/SQL that a deployed component owns
+- [[Base Server Reference/README|IFS Base Server Reference]] — the entities, enumerations, and PL/SQL that a deployed component owns
 - [[Lifecycle Experience Reference/README|Lifecycle Experience Reference]] — the Build Place, deliveries, and the Use Place they're applied to

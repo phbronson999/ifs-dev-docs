@@ -8,8 +8,8 @@ aliases:
   - Analytics Reference
   - Analytics Layer
 related:
-  - '[[IFS Marble Language Reference]]'
-  - '[[IFS Base Server Reference]]'
+  - '[[Marble Language Reference/README|IFS Marble Language Reference]]'
+  - '[[Base Server Reference/README|IFS Base Server Reference]]'
 ---
 
 # IFS Analytics Reference
@@ -54,5 +54,5 @@ The DSL grammar (keywords, structure) for all four came from the Marble MCP gram
 
 ## See Also
 
-- [[IFS Marble Language Reference]] — the Aurena UI/Projection layer these data sources are independent of
-- [[IFS Base Server Reference]] — the PL/SQL/entity layer that `oraclesource`/`sqlsource` blocks point back into
+- [[Marble Language Reference/README|IFS Marble Language Reference]] — the Aurena UI/Projection layer these data sources are independent of
+- [[Base Server Reference/README|IFS Base Server Reference]] — the PL/SQL/entity layer that `oraclesource`/`sqlsource` blocks point back into

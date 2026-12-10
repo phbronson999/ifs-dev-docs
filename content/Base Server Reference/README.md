@@ -8,7 +8,7 @@ aliases:
   - Base Server Reference
   - Base Server Layer
 related:
-  - '[[IFS Marble Language Reference]]'
+  - '[[Marble Language Reference/README|IFS Marble Language Reference]]'
 ---
 
 # IFS Base Server Reference
@@ -137,6 +137,6 @@ views:
 - [[Attribute Control Flags]] — decoding AMIUL, KMI-L, A-IUL etc.
 - [[Code Generation Properties]] — `codegenproperties` on entities, attributes, and associations
 - [[Overview Diagram]] — the visual entity relationship diagram
-- [[PL/SQL Annotations]] — @Override, @Final, @SecurityCheck etc.
-- [[IFS Marble Language Reference]] — the Aurena/projection layer that builds on this
+- [[PL-SQL Annotations|PL/SQL Annotations]] — @Override, @Final, @SecurityCheck etc.
+- [[Marble Language Reference/README|IFS Marble Language Reference]] — the Aurena/projection layer that builds on this
 - [[Component Deployment Profile File]] — the `deploy.ini` that declares, versions, and upgrades the component these constructs belong to

@@ -8,7 +8,7 @@ aliases:
   - dbchange
   - .dbchange
 related:
-  - '[[IFS Base Server Reference]]'
+  - '[[Base Server Reference/README|IFS Base Server Reference]]'
 ---
 
 # Database Change Model
@@ -26,4 +26,4 @@ That's the entirety of what Marble indexes for this language — header only, no
 
 ## See Also
 
-- [[IFS Base Server Reference]] — "The Critical XML Gotcha" section explains why this file looks like text but isn't fully one
+- [[Base Server Reference/README|IFS Base Server Reference]] — "The Critical XML Gotcha" section explains why this file looks like text but isn't fully one

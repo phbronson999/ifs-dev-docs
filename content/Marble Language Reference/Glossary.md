@@ -47,10 +47,10 @@ The IFS Cloud web framework — the browser-side rendering engine that reads Mar
 ## B
 
 **Badge** `[Client]`
-A colored chip control displaying a field value. Pairs with [[Emphasis]] to color the chip based on the value. Used in lists for status, category, and priority columns. The visual equivalent of a Bootstrap badge or Material UI Chip. See [[Display Controls]].
+A colored chip control displaying a field value. Pairs with [[Emphasis and Colors|Emphasis]] to color the chip based on the value. Used in lists for status, category, and priority columns. The visual equivalent of a Bootstrap badge or Material UI Chip. See [[Display Controls]].
 
 **Bind** `[Client]`
-The mechanism that links a child list to the currently-selected row in a parent list. Declared on the page: `list ChildList(ArrayName) bind ParentList`. The child list re-queries every time the parent selection changes. Requires an [[Array]] declaration in the projection entity. See [[List]].
+The mechanism that links a child list to the currently-selected row in a parent list. Declared on the page: `list ChildList(ArrayName) bind ParentList`. The child list re-queries every time the parent selection changes. Requires an [[References and Arrays|Array]] declaration in the projection entity. See [[List]].
 
 **Boolean** `[Client]`
 A display control that renders a boolean attribute as a styled toggle with custom true/false labels and optional emphasis colors. Use `boolean` instead of `field` when you want colored "Active/Inactive" text rather than a plain "true/false" cell. See [[Display Controls]].
@@ -168,7 +168,7 @@ A grid component that displays multiple records from an entity or query. Columns
 The fundamental building block of the base server layer. An LU is a business entity (e.g., SalesOrder, InventoryPart). Its PL/SQL API package is named `<LU_Name>_API`. Its database view is named `<LU_NAME>` (uppercase). Every projection entity maps back to an LU.
 
 **LOV (List of Values)** `[Client]`
-A dropdown lookup control linked to a [[Reference]] on the entity. Declared with `lov <RefName> with <SelectorName>`. Shows a code field and optionally a description. The most common way to enter foreign key values in IFS forms. See [[Fields and LOV]].
+A dropdown lookup control linked to a [[References and Arrays|Reference]] on the entity. Declared with `lov <RefName> with <SelectorName>`. Shows a code field and optionally a description. The most common way to enter foreign key values in IFS forms. See [[Fields and LOV]].
 
 ---
 
