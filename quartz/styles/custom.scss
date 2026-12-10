@@ -16,3 +16,10 @@ footer > p:first-child {
     opacity: 0.75;
   }
 }
+
+// Quartz lets inline code break anywhere so long identifiers fit callouts. In
+// a table that lets the browser shrink a column of identifiers to a few
+// letters and break them mid-word. Keep them whole so the column fits them.
+.table-container code {
+  overflow-wrap: normal;
+}
