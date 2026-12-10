@@ -183,7 +183,7 @@ page SomePage using SomeEntitySet {
 > You can name a page anything, but `List` (for grid views) and `Form` (for single-record detail views) are the universal IFS conventions. Navigation URLs in commands reference these names, so staying consistent matters.
 
 > [!tip] `startupmode = search` for High-Volume Entities
-> For entities that could return thousands of rows, always set `startupmode = search`. This prevents the page from loading all data on open and forces the user to filter first — critical for performance on Shop Order lists, inventory queries, etc.
+> `startupmode` is optional. For entities that could return thousands of rows, `startupmode = search` is one option: the page doesn't load data on open, and the user filters first.
 
 > [!tip] Bound Lists Require Array Declarations in the Projection
 > The `list Child(ArrayName) bind ParentList` syntax requires that the parent entity in the projection declares `array ArrayName(...) to ChildEntity(...)`. Without the projection array declaration, the bind has nothing to connect to.

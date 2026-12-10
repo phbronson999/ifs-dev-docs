@@ -72,7 +72,7 @@ You will build this in ten steps. Each step shows exactly what to add and why.
 
 | File | Type | Purpose |
 |------|------|---------|
-| `LeaveRequest.projection` | Projection | Data contract: entity, entityset, reference, action |
+| `LeaveRequestHandling.projection` | Projection | Data contract: entity, entityset, reference, action |
 | `LeaveRequest.client` | Client | UI: employee selector, list page, form page, navigator entry, command |
 
 The employee LOV's selector goes straight in the client file. IFS core often packages selectors in [[Fragment|fragments]] so many screens can share them, but for one screen a separate fragment is just an extra file.
@@ -81,14 +81,14 @@ The employee LOV's selector goes straight in the client file. IFS core often pac
 
 ## Step 1: Create the Projection File
 
-Every screen starts with the projection. Create `LeaveRequest.projection`.
+Every screen starts with the projection. Create `LeaveRequestHandling.projection`.
 
 The file opens with three header lines:
 
 ```marble
-component EXAMPLE;             -- the IFS component this belongs to
-layer Cust;                   -- Cust = customization layer (your code)
-projection LeaveRequestHandling;  -- name used by client files
+projection LeaveRequestHandling;  -- matches the file name; client files refer to it
+component EXAMPLE;                -- the IFS component this belongs to
+layer Cust;                       -- Cust = customization layer (your code)
 ```
 
 > [!note] `layer Cust`
@@ -98,9 +98,11 @@ projection LeaveRequestHandling;  -- name used by client files
 
 ## Step 2: Define the Entity
 
-The `LeaveRequest` Base Server entity already defines the data. Its attributes and keys (`RequestId`, `Company`, `EmployeeId`, `LeaveType`, `StartDate`, `EndDate`, `Reason`, `Objstate`) are exposed once Step 3 adds an entityset, so the projection doesn't redeclare them. Add an `@Override` block only for what you need to add or change:
+The `LeaveRequest` Base Server entity already defines the data. Its attributes and keys (`RequestId`, `Company`, `EmployeeId`, `LeaveType`, `StartDate`, `EndDate`, `Reason`, `Objstate`) are exposed once Step 3 adds an entityset, so the projection doesn't redeclare them. Add an `@Override` block, in the `ENTITY DETAILS` section, only for what you need to add or change:
 
 ```marble
+------------------------------ ENTITY DETAILS -------------------------------
+
 @Override
 entity LeaveRequest {
    crud = Read, Create, Update, Delete;
@@ -127,9 +129,11 @@ entity LeaveRequest {
 
 ## Step 3: Expose the Entity with an Entityset
 
-The entity defines the data shape. The entityset makes it queryable by a client page. Add this directly below the entity:
+The entityset makes the entity queryable by a client page. Add it in the `MAIN ENTRY POINTS` section, above the `ENTITY DETAILS` section that holds the `@Override` entity:
 
 ```marble
+----------------------------- MAIN ENTRY POINTS -----------------------------
+
 entityset LeaveRequestSet for LeaveRequest;
 ```
 
@@ -142,9 +146,11 @@ One line. Every page that wants to show `LeaveRequest` data will declare `using 
 
 ## Step 4: Declare the Action
 
-Add the action that submits a request. When the user clicks "Submit Request," this is what runs on the server:
+Add the action that submits a request. When the user clicks "Submit Request," this is what runs on the server. It goes in the `ACTIONS` section, after `ENTITY DETAILS`:
 
 ```marble
+---------------------------------- ACTIONS ----------------------------------
+
 action SubmitLeaveRequest {
    initialcheck none;
    parameter RequestId  Text;
@@ -168,9 +174,9 @@ action SubmitLeaveRequest {
 Create `LeaveRequest.client`. The header names the client and the projection it consumes:
 
 ```marble
+client LeaveRequest;
 component EXAMPLE;
 layer Cust;
-client LeaveRequest;
 projection LeaveRequestHandling;
 ```
 
@@ -181,9 +187,11 @@ projection LeaveRequestHandling;
 
 ## Step 6: Add the Employee Selector
 
-The employee LOV needs a selector: the dropdown that lists employees to pick from. Add it to the client file:
+The employee LOV needs a selector: the dropdown that lists employees to pick from. Add it to the client file in the `SELECTORS` section:
 
 ```marble
+--------------------------------- SELECTORS ---------------------------------
+
 selector ReferenceEmployeeSelector for Employee {
    static EmployeeId;          -- the "code" column shown in the LOV field
    static Name;                -- the description shown next to the code
@@ -199,10 +207,18 @@ selector ReferenceEmployeeSelector for Employee {
 
 ## Step 7: Build the List Page
 
-Add the list and its page to the client file:
+Add the page and its list to the client file. The page goes in `MAIN PAGES` and the list in `LISTS`, further down:
 
 ```marble
------------------------------------ LISTS -------------------------------------
+-------------------------------- MAIN PAGES ---------------------------------
+
+page List using LeaveRequestSet {
+   label = "Leave Requests";
+   startupmode = search;         -- wait for user to search before loading data
+   list LeaveRequestList;
+}
+
+----------------------------------- LISTS -----------------------------------
 
 list LeaveRequestList for LeaveRequest {
    orderby = StartDate desc;        -- newest requests first
@@ -245,27 +261,27 @@ list LeaveRequestList for LeaveRequest {
    -- Command: appears as an action button on selected rows
    command SubmitRequestCommand;
 }
-
------------------------------------ PAGES -------------------------------------
-
-page List using LeaveRequestSet {
-   label = "Leave Requests";
-   startupmode = search;         -- wait for user to search before loading data
-   list LeaveRequestList;
-}
 ```
 
 > [!tip] `startupmode = search`
-> Always use `startupmode = search` on list pages for entities that could have many records. The page opens with an empty grid and a search bar — data only loads after the user applies a filter. Without it, the page tries to load every record on open.
+> `startupmode` is optional. With `startupmode = search`, the page opens with an empty grid and a search bar, and data loads only after the user applies a filter. It's a choice for pages where users usually look for specific records.
 
 ---
 
 ## Step 8: Build the Detail Form
 
-Add the group and form page. This is what the user sees after clicking a row:
+Add the form page and its group. This is what the user sees after clicking a row. The page joins the list page in `MAIN PAGES`; the group goes in `GROUPS`:
 
 ```marble
----------------------------------- GROUPS -------------------------------------
+-------------------------------- MAIN PAGES ---------------------------------
+
+-- The form page: shows the group for one selected record
+page Form using LeaveRequestSet {
+   label = "Leave Request";
+   group LeaveRequestGroup;
+}
+
+---------------------------------- GROUPS -----------------------------------
 
 group LeaveRequestGroup for LeaveRequest {
    label = "";    -- no panel header; the page title serves as context
@@ -304,12 +320,6 @@ group LeaveRequestGroup for LeaveRequest {
       editable  = [Objstate = "Open"];
    }
 }
-
--- The form page: shows the group for one selected record
-page Form using LeaveRequestSet {
-   label = "Leave Request";
-   group LeaveRequestGroup;
-}
 ```
 
 > [!tip] `editable = [Objstate = "Open"]`
@@ -319,10 +329,10 @@ page Form using LeaveRequestSet {
 
 ## Step 9: Declare the Command
 
-The command wires the client button to the server action. Add this to the client file, before the lists section:
+The command wires the client button to the server action. Add it to the client file in the `COMMANDS` section, after `MAIN PAGES` and before `SELECTORS`:
 
 ```marble
---------------------------------- COMMANDS ------------------------------------
+--------------------------------- COMMANDS ----------------------------------
 
 command SubmitRequestCommand for LeaveRequest {
    label   = "Submit Request";
@@ -346,10 +356,10 @@ command SubmitRequestCommand for LeaveRequest {
 
 ## Step 10: Add the Navigator Entry
 
-Without a navigator entry, the page can only be reached by URL. Add this to register it in the IFS application menu:
+Without a navigator entry, the page can only be reached by URL. Add this to register it in the IFS application menu. `NAVIGATOR ENTRIES` is the first section, right after the header:
 
 ```marble
---------------------------------- NAVIGATOR -----------------------------------
+----------------------------- NAVIGATOR ENTRIES -----------------------------
 
 navigator {
    entry LeaveRequestNavEntry parent HrNavigator.LeaveManagementEntry at index 500 {
@@ -370,14 +380,20 @@ navigator {
 
 ## The Complete Files
 
-Here are the two final files as they stand after all ten steps.
+Here are the two final files as they stand after all ten steps, with each part in the section Developer Studio uses for it (see [[Client File Structure]] and [[Projection File Structure]]).
 
-### `LeaveRequest.projection`
+### `LeaveRequestHandling.projection`
 
 ```marble
+projection LeaveRequestHandling;
 component EXAMPLE;
 layer Cust;
-projection LeaveRequestHandling;
+
+----------------------------- MAIN ENTRY POINTS -----------------------------
+
+entityset LeaveRequestSet for LeaveRequest;
+
+------------------------------ ENTITY DETAILS -------------------------------
 
 @Override
 entity LeaveRequest {
@@ -390,7 +406,7 @@ entity LeaveRequest {
    reference EmployeeRef(Company, EmployeeId) to Employee(Company, EmployeeId);
 }
 
-entityset LeaveRequestSet for LeaveRequest;
+---------------------------------- ACTIONS ----------------------------------
 
 action SubmitLeaveRequest {
    initialcheck none;
@@ -403,12 +419,34 @@ action SubmitLeaveRequest {
 ### `LeaveRequest.client`
 
 ```marble
+client LeaveRequest;
 component EXAMPLE;
 layer Cust;
-client LeaveRequest;
 projection LeaveRequestHandling;
 
---------------------------------- COMMANDS ------------------------------------
+----------------------------- NAVIGATOR ENTRIES -----------------------------
+
+navigator {
+   entry LeaveRequestNavEntry parent HrNavigator.LeaveManagementEntry at index 500 {
+      label = "Leave Requests";
+      page  List;
+   }
+}
+
+-------------------------------- MAIN PAGES ---------------------------------
+
+page List using LeaveRequestSet {
+   label = "Leave Requests";
+   startupmode = search;
+   list LeaveRequestList;
+}
+
+page Form using LeaveRequestSet {
+   label = "Leave Request";
+   group LeaveRequestGroup;
+}
+
+--------------------------------- COMMANDS ----------------------------------
 
 command SubmitRequestCommand for LeaveRequest {
    label   = "Submit Request";
@@ -419,50 +457,14 @@ command SubmitRequestCommand for LeaveRequest {
    }
 }
 
---------------------------------- SELECTORS -----------------------------------
+--------------------------------- SELECTORS ---------------------------------
 
 selector ReferenceEmployeeSelector for Employee {
    static EmployeeId;
    static Name;
 }
 
------------------------------------ LISTS -------------------------------------
-
-list LeaveRequestList for LeaveRequest {
-   orderby = StartDate desc;
-   editmode = SingleCellEdit;
-   multiselect = [true];
-   fieldranking RequestId, EmployeeId, LeaveType, StartDate, Objstate;
-
-   field RequestId {
-      size = Small;
-   }
-   field StartDate {
-      size = Small;
-   }
-   field EndDate {
-      size = Small;
-   }
-   lov EmployeeRef with ReferenceEmployeeSelector {
-      label = "Employee";
-      size  = Medium;
-      description = EmployeeRef.Name;
-   }
-   field LeaveType {
-      size = Medium;
-   }
-   badge Objstate {
-      label = "Status";
-      emphasis StateOpen      = [Objstate = "Open"];
-      emphasis StateReleased  = [Objstate = "Submitted"];
-      emphasis StateCompleted = [Objstate = "Approved"];
-      emphasis StateClosed    = [Objstate = "Closed"];
-      emphasis StateCancelled = [Objstate = "Rejected"];
-   }
-   command SubmitRequestCommand;
-}
-
----------------------------------- GROUPS -------------------------------------
+---------------------------------- GROUPS -----------------------------------
 
 group LeaveRequestGroup for LeaveRequest {
    label = "";
@@ -499,26 +501,40 @@ group LeaveRequestGroup for LeaveRequest {
    }
 }
 
------------------------------------ PAGES -------------------------------------
+----------------------------------- LISTS -----------------------------------
 
-page List using LeaveRequestSet {
-   label = "Leave Requests";
-   startupmode = search;
-   list LeaveRequestList;
-}
+list LeaveRequestList for LeaveRequest {
+   orderby = StartDate desc;
+   editmode = SingleCellEdit;
+   multiselect = [true];
+   fieldranking RequestId, EmployeeId, LeaveType, StartDate, Objstate;
 
-page Form using LeaveRequestSet {
-   label = "Leave Request";
-   group LeaveRequestGroup;
-}
-
---------------------------------- NAVIGATOR -----------------------------------
-
-navigator {
-   entry LeaveRequestNavEntry parent HrNavigator.LeaveManagementEntry at index 500 {
-      label = "Leave Requests";
-      page  List;
+   field RequestId {
+      size = Small;
    }
+   field StartDate {
+      size = Small;
+   }
+   field EndDate {
+      size = Small;
+   }
+   lov EmployeeRef with ReferenceEmployeeSelector {
+      label = "Employee";
+      size  = Medium;
+      description = EmployeeRef.Name;
+   }
+   field LeaveType {
+      size = Medium;
+   }
+   badge Objstate {
+      label = "Status";
+      emphasis StateOpen      = [Objstate = "Open"];
+      emphasis StateReleased  = [Objstate = "Submitted"];
+      emphasis StateCompleted = [Objstate = "Approved"];
+      emphasis StateClosed    = [Objstate = "Closed"];
+      emphasis StateCancelled = [Objstate = "Rejected"];
+   }
+   command SubmitRequestCommand;
 }
 ```
 
@@ -564,9 +580,6 @@ This tutorial builds the most common screen pattern. These topics go deeper:
 
 > [!warning] Build fails with an unknown selector
 > The name after `with` in `lov EmployeeRef with ReferenceEmployeeSelector` must match a `selector` declared in the client, or in a fragment the client includes.
-
-> [!warning] Page loads all records on open
-> You forgot `startupmode = search;` on the list page. Add it to any page bound to a high-volume entity.
 
 > [!warning] Command is always grayed out
 > The `enabled = [Objstate = "Open"]` expression evaluates against the selected record. If you're testing with a record that's already in "Submitted" state, the button is correctly disabled. Try with an "Open" record.

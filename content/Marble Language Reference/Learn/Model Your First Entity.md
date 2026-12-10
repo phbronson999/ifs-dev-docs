@@ -80,14 +80,18 @@ Once both are deployed, `LEAVE_REQUEST_TAB` and the `LEAVE_REQUEST` view exist i
 
 ## Step 4: Wrap It in a Projection
 
-Create `LeaveRequest.projection`:
+Create `LeaveRequestHandling.projection`:
 
 ```marble
+projection LeaveRequestHandling;
 component EXAMPLE;
 layer Cust;
-projection LeaveRequestHandling;
+
+----------------------------- MAIN ENTRY POINTS -----------------------------
 
 entityset LeaveRequestSet for LeaveRequest;
+
+------------------------------ ENTITY DETAILS -------------------------------
 
 @Override
 entity LeaveRequest {
@@ -104,21 +108,25 @@ The entityset exposes every attribute and key from Step 2, so the projection doe
 Create `LeaveRequest.client`:
 
 ```marble
+client LeaveRequest;
 component EXAMPLE;
 layer Cust;
-client LeaveRequest;
 projection LeaveRequestHandling;
+
+-------------------------------- MAIN PAGES ---------------------------------
+
+page List using LeaveRequestSet {
+   label = "Leave Requests";
+   list  LeaveRequestList;
+}
+
+----------------------------------- LISTS -----------------------------------
 
 list LeaveRequestList for LeaveRequest {
    field RequestId;
    field LeaveType;
    field StartDate;
    field EndDate;
-}
-
-page List using LeaveRequestSet {
-   label = "Leave Requests";
-   list  LeaveRequestList;
 }
 ```
 
