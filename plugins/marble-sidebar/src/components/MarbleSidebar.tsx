@@ -38,6 +38,7 @@ const sections: NavSection[] = [
         links: [
           { label: "Build Your First Screen", slug: "marble-language-reference/learn/build-your-first-screen" },
           { label: "Common Patterns", slug: "marble-language-reference/learn/common-patterns" },
+          { label: "Build a Complete Feature", slug: "marble-language-reference/learn/build-a-complete-feature" },
         ],
       },
     ],
