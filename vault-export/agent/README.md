@@ -16,7 +16,7 @@ The section README notes list their pages with Obsidian **Bases**, a core plugin
 ## Use it with an AI agent
 
 - `AGENTS.md` (and `CLAUDE.md`, which loads it for Claude Code) tells an agent how the vault is organized and which writing conventions to follow.
-- `.claude/skills/` holds the agent skills: Marble client, projection and fragment syntax, vault structure, and Obsidian formatting. Claude Code picks them up when you start it in this folder; other agents can read them as plain markdown.
+- `.claude/skills/` holds the agent skills: Marble client, projection and fragment syntax; Base Server entity, enumeration, utility, PL/SQL, views and storage files; vault structure; and Obsidian formatting. Claude Code picks them up when you start it in this folder; other agents can read them as plain markdown.
 
 ## Versions
 

@@ -7,6 +7,8 @@ This folder is an Obsidian vault of IFS Cloud developer documentation for the Cu
 Agent skills are in `.claude/skills/`. Load the matching one before writing or editing:
 
 - `marble-client`, `marble-projection`, `marble-fragment`: Marble syntax for `.client`, `.projection` and `.fragment` files.
+- `marble-entity`, `marble-enumeration`, `marble-utility`: Base Server model files (`.entity`, `.enumeration`, `.utility`), which are XML on disk.
+- `marble-plsql`, `marble-views-storage`: Cust-layer `.plsql`/`.plsvc` overrides and methods, and `.views`, `.storage` and `.cdb` database files.
 - `vault-structure`: where a new note goes, which tags it needs, and how the section index Bases work.
 - `obsidian-markdown`, `obsidian-bases`, `json-canvas`, `obsidian-cli`, `defuddle`: Obsidian formatting, Bases, canvases, the Obsidian CLI, and reading web pages as clean markdown.
 
