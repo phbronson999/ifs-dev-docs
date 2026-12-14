@@ -1,5 +1,5 @@
 import type { QuartzComponent, QuartzComponentConstructor, QuartzComponentProps } from "@quartz-community/types"
-import { classNames, resolveRelative } from "@quartz-community/utils"
+import { classNames, pathToRoot, resolveRelative } from "@quartz-community/utils"
 import type { FullSlug } from "@quartz-community/utils"
 import style from "./styles/marbleSidebar.scss"
 // @ts-ignore
@@ -187,6 +187,14 @@ const MarbleSidebar: QuartzComponent = ({ fileData, displayClass }: QuartzCompon
       <div class="marble-sidebar-brand">
         <div class="marble-sidebar-brand-name">IFS Cust Developer Docs</div>
         <div class="marble-sidebar-brand-sub">Marble &amp; PLVC Language Reference</div>
+        {/* Built by scripts/build-vault-zip.mjs into the site root */}
+        <a
+          class="marble-sidebar-download"
+          href={`${pathToRoot(fileData.slug!)}/IFS-Dev-Docs-Vault.zip`}
+          download
+        >
+          ⬇ Download as Obsidian vault
+        </a>
       </div>
       <div class="marble-sidebar-nav" id="marble-sidebar-nav">
         {sections.map((section) => (

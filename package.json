@@ -12,7 +12,7 @@
     "url": "https://github.com/jackyzha0/quartz.git"
   },
   "scripts": {
-    "sync": "node scripts/sync-content.mjs",
+    "sync": "node scripts/sync-content.mjs && node scripts/sync-export-assets.mjs",
     "plugins": "node scripts/install-plugins.mjs",
     "quartz": "./quartz/bootstrap-cli.mjs",
     "docs": "npx quartz build --serve -d docs",
@@ -23,7 +23,8 @@
     "install-plugins": "npx tsx ./quartz/plugins/loader/install-plugins.ts",
     "prebuild": "npm run install-plugins",
     "changeset": "changeset",
-    "version-packages": "changeset version && npm install --package-lock-only --ignore-scripts --no-audit --no-fund"
+    "version-packages": "changeset version && npm install --package-lock-only --ignore-scripts --no-audit --no-fund",
+    "build:vault-zip": "node scripts/build-vault-zip.mjs"
   },
   "engines": {
     "npm": ">=10.9.2",
@@ -136,6 +137,7 @@
     "@types/ws": "^8.18.1",
     "@types/yargs": "^17.0.35",
     "esbuild": "^0.28.2",
+    "fflate": "^0.8.4",
     "prettier": "^3.8.1",
     "tsx": "^4.21.0",
     "typescript": "^7.0.2"

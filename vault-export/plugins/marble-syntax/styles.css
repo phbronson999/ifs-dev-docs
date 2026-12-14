@@ -1,0 +1,170 @@
+/* ==========================================================================
+   Marble / PLVC syntax highlighting — VS Code Dark+ / Light+ color palette
+   Colors are hardcoded (not CSS-variable-mapped) so they stay stable across
+   Obsidian themes. Dark vs. light is controlled by Obsidian's body classes:
+     body.theme-dark  → VS Code Dark+ palette
+     body.theme-light → VS Code Light+ palette
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Code block container
+   -------------------------------------------------------------------------- */
+.marble-block {
+    background-color: var(--code-background);
+    border-radius: var(--radius-s, 4px);
+    padding: 1em 1.2em;
+    overflow-x: auto;
+    margin: 0.75em 0;
+    line-height: 1.5;
+}
+
+.marble-block code {
+    background: none;
+    padding: 0;
+    font-family: var(--font-monospace);
+    font-size: var(--code-size, 0.875em);
+}
+
+/* ==========================================================================
+   DARK THEME  (VS Code Dark+ colors)
+   ========================================================================== */
+
+/* Comments — #6A9955 green, italic */
+body.theme-dark .marble-block .token.comment {
+    color: #6A9955;
+    font-style: italic;
+}
+
+/* Strings — #CE9178 salmon */
+body.theme-dark .marble-block .token.string {
+    color: #CE9178;
+}
+
+/* @Override / @DynamicComponentDependency — #DCDCAA yellow, bold */
+body.theme-dark .marble-block .token.annotation {
+    color: #DCDCAA;
+    font-weight: 600;
+}
+
+/* Types: Text, Number, Boolean … / TEXT, NUMBER … — #4EC9B0 teal */
+body.theme-dark .marble-block .token.marble-type {
+    color: #4EC9B0;
+}
+
+/* Constants: Core, Cust, Create, Read, Small … — #4FC1FF bright blue */
+body.theme-dark .marble-block .token.marble-constant {
+    color: #4FC1FF;
+}
+
+/* File-type declarations: projection  client  fragment — #569CD6 blue, bold */
+body.theme-dark .marble-block .token.kw-declaration {
+    color: #569CD6;
+    font-weight: 700;
+}
+
+/* Construct keywords: entity  list  page  action  dialog … — #C586C0 purple */
+body.theme-dark .marble-block .token.kw-construct {
+    color: #C586C0;
+}
+
+/* Modifier / sub-keywords: crud  attribute  bind  label  using … — #9CDCFE light blue */
+body.theme-dark .marble-block .token.kw-modifier {
+    color: #9CDCFE;
+}
+
+/* PascalCase identifiers: entity/projection/fragment names — #4EC9B0 teal */
+body.theme-dark .marble-block .token.entity-name {
+    color: #4EC9B0;
+}
+
+/* Numbers — #B5CEA8 light green */
+body.theme-dark .marble-block .token.number {
+    color: #B5CEA8;
+}
+
+/* Operators: = /CASCADE /NOCHECK … — #D4D4D4 near-white */
+body.theme-dark .marble-block .token.operator {
+    color: #D4D4D4;
+}
+
+/* Punctuation: { } ( ) ; , — #808080 grey */
+body.theme-dark .marble-block .token.punctuation {
+    color: #808080;
+}
+
+/* Default text (unmatched tokens) */
+body.theme-dark .marble-block code {
+    color: #D4D4D4;
+}
+
+/* ==========================================================================
+   LIGHT THEME  (VS Code Light+ colors)
+   ========================================================================== */
+
+/* Comments — #008000 green, italic */
+body.theme-light .marble-block .token.comment {
+    color: #008000;
+    font-style: italic;
+}
+
+/* Strings — #A31515 dark red */
+body.theme-light .marble-block .token.string {
+    color: #A31515;
+}
+
+/* @Override / @DynamicComponentDependency — #795E26 brown, bold */
+body.theme-light .marble-block .token.annotation {
+    color: #795E26;
+    font-weight: 600;
+}
+
+/* Types — #267F99 teal */
+body.theme-light .marble-block .token.marble-type {
+    color: #267F99;
+}
+
+/* Constants — #0070C1 medium blue */
+body.theme-light .marble-block .token.marble-constant {
+    color: #0070C1;
+}
+
+/* File-type declarations — #0000FF blue, bold */
+body.theme-light .marble-block .token.kw-declaration {
+    color: #0000FF;
+    font-weight: 700;
+}
+
+/* Construct keywords — #AF00DB purple */
+body.theme-light .marble-block .token.kw-construct {
+    color: #AF00DB;
+}
+
+/* Modifier / sub-keywords — #001080 dark navy */
+body.theme-light .marble-block .token.kw-modifier {
+    color: #001080;
+}
+
+/* PascalCase identifiers — #267F99 teal */
+body.theme-light .marble-block .token.entity-name {
+    color: #267F99;
+}
+
+/* Numbers — #098658 dark green */
+body.theme-light .marble-block .token.number {
+    color: #098658;
+}
+
+/* Operators — #000000 black */
+body.theme-light .marble-block .token.operator {
+    color: #000000;
+}
+
+/* Punctuation — #666666 mid-grey */
+body.theme-light .marble-block .token.punctuation {
+    color: #666666;
+}
+
+/* Default text */
+body.theme-light .marble-block code {
+    color: #000000;
+}

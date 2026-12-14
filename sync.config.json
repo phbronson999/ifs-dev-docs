@@ -7,5 +7,20 @@
     "Other Model Types Reference",
     "Deployment and Installation Reference",
     "Lifecycle Experience Reference"
-  ]
+  ],
+  "export": {
+    "skills": [
+      "marble-client",
+      "marble-projection",
+      "marble-fragment",
+      "vault-structure",
+      "obsidian-markdown",
+      "obsidian-bases",
+      "json-canvas",
+      "obsidian-cli",
+      "defuddle"
+    ],
+    "pluginRepoPath": "../obsidian-ifs-syntax-highlighting",
+    "pluginFiles": ["main.js", "manifest.json", "styles.css"]
+  }
 }

@@ -1,0 +1,11 @@
+{
+  "id": "marble-syntax",
+  "name": "Marble Syntax Highlighting",
+  "version": "1.0.0",
+  "minAppVersion": "1.0.0",
+  "description": "Syntax highlighting for IFS Cloud Marble / PLVC language in code blocks tagged plvc, marble, or ifs-marble. Uses a self-contained tokenizer — no Prism dependency. Color palette matches VS Code Dark+ / Light+.",
+  "author": "Phill Bronson",
+  "authorUrl": "https://github.com/phbronson",
+  "fundingUrl": "",
+  "isDesktopOnly": false
+}

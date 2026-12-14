@@ -47,6 +47,10 @@ jobs:
       - name: Use Common Patterns.html as the homepage
         run: cp "Common Patterns.html" public/index.html
 
+      # The "Download as Obsidian vault" button links to this
+      - name: Build Obsidian vault download
+        run: npm run build:vault-zip
+
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3
