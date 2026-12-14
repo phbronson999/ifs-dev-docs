@@ -115,7 +115,7 @@ step {
 ## `dialog` Block
 
 ```marble
-dialog <Name> for <StructureOrVirtual> {
+dialog <Name> for <Structure> {
    label = "<Dialog title>";         -- [1] FIRST
 
    input(<Param1>, <Param2>) {       -- [2] parameters; optional init command inside

@@ -140,7 +140,7 @@ A `.fragment` file is the exception: it contains **both** a `CLIENT FRAGMENTS` s
 - [[Client File Structure]] — start here for Aurena UI development
 - [[Fragment]] — how fragments bridge both layers
 - [[Entity]] — the most commonly extended construct
-- [[Virtual]] — for dialogs and assistants that don't map to a real table
+- [[Virtual]] — for assistants that don't map to a real table
 
 ### Client / Aurena UI — Key Concept Notes
 

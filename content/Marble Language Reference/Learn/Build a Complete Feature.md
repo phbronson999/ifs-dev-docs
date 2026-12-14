@@ -234,9 +234,6 @@ END;
 
 Deploy the `.cdb` by right-clicking the `.cdb` file itself, not with the component-level **Generate and Deploy Modified Files...** or **Generate Code and Deploy Entire Component** actions. Then generate and deploy the entity. Once both are deployed, `LEAVE_REQUEST_TAB`, the `LEAVE_REQUEST` view and the `Leave_Request_API` package exist in your schema.
 
-> [!todo] Confirm the deploy command
-> The exact name of the context-menu action that deploys a single `.cdb` file hasn't been pinned down yet.
-
 ---
 
 ## Step 4: Write the PL/SQL
@@ -412,7 +409,9 @@ navigator {
 
 page List using LeaveRequestSet {
    label = "Leave Requests";
-   list LeaveRequestList;
+   list LeaveRequestList {
+      details = "page/LeaveRequest/Form?$filter=CompanyId eq $[CompanyId] and RequestId eq $[RequestId]";
+   }
 }
 
 page Form using LeaveRequestSet {
@@ -424,7 +423,7 @@ page Form using LeaveRequestSet {
 
 command SubmitCommand for LeaveRequest {
    label   = "Submit";
-   enabled = [Objstate = "Open"];
+   enabled = [Objstate = "Open" and Reason != null];
    execute {
       call SubmitLeaveRequest(CompanyId, RequestId);
    }
@@ -470,6 +469,8 @@ group LeaveRequestGroup for LeaveRequest {
    lov CompanyPersonRef with ReferenceCompanyPersonSelector {
       label       = "Employee";
       description = CompanyPersonRef.EmployeeName;
+      search      = EmpNo, PersonId, Fname, Lname;
+      hidekey     = [true];
    }
    field LeaveType;
    field StartDate;
@@ -489,10 +490,13 @@ list LeaveRequestList for LeaveRequest {
    lov CompanyPersonRef with ReferenceCompanyPersonSelector {
       label       = "Employee";
       description = CompanyPersonRef.EmployeeName;
+      search      = EmpNo, PersonId, Fname, Lname;
+      hidekey     = [true];
    }
    field LeaveType;
    field StartDate;
    field EndDate;
+   field Reason;
    badge Objstate {
       label = "Status";
       emphasis StateOpen      = [Objstate = "Open"];
@@ -509,10 +513,12 @@ list LeaveRequestList for LeaveRequest {
 }
 ```
 
+- The list's `details` link opens a request on the `Form` page. `Reason` is in both the list and the form, so a request can be created and given a reason from either one.
 - **Submit** calls the `SubmitLeaveRequest` action with the selected request's keys. **Approve**, **Reject** and **Cancel** call the state events directly.
 - The navigator entry sits under **Employee Administration**, an existing PERSON menu (`PersonNavigator.EmployeeAdministration`).
 - `EmployeeName` is a derived attribute on `CompanyPerson`, so the selector and the LOV description can show the employee's name.
-- Each command's `enabled` expression matches the state machine: you can only submit or cancel an `Open` request, and only approve or reject a `Submitted` one. These are client guards. The server would refuse an event that isn't allowed in the current state, and its error shows without any extra settings, but disabling the button tells the user before they try.
+- `search` lets the user find an employee in the LOV by employee number, person ID, first name or last name. `hidekey = [true]` shows only the description, the employee's name, once the record is saved, instead of the keys followed by the description.
+- Each command's `enabled` expression matches the state machine: you can only submit or cancel an `Open` request, and only approve or reject a `Submitted` one. **Submit** also stays disabled until the request has a reason. These are client guards. The server checks the same rules, so the entity and its API still enforce them when something other than this screen, such as an integration, submits a request. Disabling the button guides the user before they try.
 
 ---
 
@@ -521,7 +527,7 @@ list LeaveRequestList for LeaveRequest {
 1. Make sure the PERSON dependency is registered (Step 1) and the table exists (Step 3). Then deploy the projection, its `.plsvc` and the client.
 2. Grant the `LeaveRequestHandling` projection to a permission set your user has. A user can't open a page whose projection they haven't been granted.
 3. Open **Employee Administration → Leave Requests** and add a request for an employee, leaving **Reason** empty. Saving it with an end date before the start date gives the "end date can't be before the start date" error. With valid dates, it saves, gets the next request number, and starts in **Open**.
-4. Select it and run **Submit**. Without a reason you get "Enter a reason before submitting the request" and it stays Open. Add a reason and submit again: it moves to **Submitted**, where **Approve** and **Reject** become available.
+4. Select it. **Submit** is disabled while **Reason** is empty. Add a reason, save, and run **Submit**: it moves to **Submitted**, where **Approve** and **Reject** become available.
 
 ---
 

@@ -11,7 +11,6 @@ aliases:
   - dialog Ok Cancel
 related:
   - '[[Fragment]]'
-  - '[[Virtual]]'
   - '[[Structure]]'
   - '[[Group]]'
   - '[[Commands and Expressions]]'
@@ -22,14 +21,14 @@ related:
 A ==dialog== is a modal overlay in Aurena — a pop-up form the user completes before returning to the parent screen. Dialogs are almost always defined in [[Fragment|fragments]] (not directly in `.client` files) so they can be reused across multiple clients.
 
 A dialog has:
-- A data context: the [[Structure]] or [[Virtual]] that holds its form data
+- A data context: the [[Structure]] that holds its form data
 - An `input(...)` clause: the parameters passed in by the caller when opening the dialog
 - One or more `group` components that display the form fields
 - A `commandgroup` containing OK, Cancel, and any other buttons
 
 > [!abstract] Syntax
 > ```marble
-> dialog <DialogName> for <StructureOrVirtual> {
+> dialog <DialogName> for <Structure> {
 >    label = "<Dialog title>";
 >    input(<Param1>, <Param2>, ...) {
 >       command <InitCommandName>;    -- runs when dialog opens
@@ -37,7 +36,6 @@ A dialog has:
 >
 >    group <GroupName>;               -- the form content
 >    group <AnotherGroup>;            -- additional groups if needed
->    list <ListName>(<ArrayName>);    -- child list if dialog has lines
 >
 >    commandgroup <ButtonGroupName> {
 >       command Ok;
@@ -54,11 +52,11 @@ A dialog has:
 | Keyword | Required | Description |
 |---------|----------|-------------|
 | `dialog` | Yes | Declares the dialog. Name referenced by [[Commands and Expressions|dlg commands]] and [[Navigator]] entries. |
-| `for <Structure/Virtual>` | Yes | The data container. [[Structure]] for simple flat forms; [[Virtual]] for forms with child lists. |
+| `for <Structure>` | Yes | The data container, a [[Structure]]. |
 | `label` | No | Title bar text. |
-| `input(<params>)` | No | Parameters passed in by the calling command. These become attributes in the structure/virtual. The block can contain a `command InitCommandName` that fires when the dialog opens. |
+| `input(<params>)` | No | Parameters passed in by the calling command. These become attributes in the structure. The block can contain a `command InitCommandName` that fires when the dialog opens. |
+| `input this;` / `output this;` | No | Takes or returns the whole structure instead of a parameter list. See [[#Passing the Whole Structure with `this`]]. |
 | `group <Name>` | No | A [[Group]] component shown in the dialog body. |
-| `list <Name>(<Array>)` | No | A child list inside the dialog (only when `for` is a [[Virtual]] with an `array`). |
 | `commandgroup <Name>` | No | A logical button bar. Contains one or more `command` declarations. |
 
 ---
@@ -178,6 +176,58 @@ command AddIndirectClockingCommand for SomeEntity {
 
 ---
 
+## Passing the Whole Structure with `this`
+
+Instead of listing parameters, a dialog can take and return its whole structure. Inside the dialog, `this` is the structure the dialog is `for`:
+
+- `input this;` fills the dialog from a structure variable passed by the caller.
+- `output this;` hands the whole structure back to the caller's `into(...)` variable.
+
+The caller declares a variable of the structure's type, passes it in, and receives it back:
+
+```marble
+command NewRequestCommand for ExampleRequest {
+   label = "New Request";
+   mode = Global;
+   variable RequestVar Structure(NewRequestStructure);
+   execute {
+      set RequestVar.Company = context.Company;
+      dialog NewRequestDialog(RequestVar) into(RequestVar) {
+         when OK {
+            call CreateRequest(RequestVar);
+         }
+      }
+   }
+}
+
+dialog NewRequestDialog for NewRequestStructure {
+   label = "New Request";
+   input this;
+   output this;
+   group NewRequestGroup;
+   commandgroup ButtonCmdGroup {
+      command Ok;
+      command Cancel;
+   }
+}
+```
+
+The action takes the structure as a single parameter in the projection:
+
+```marble
+action CreateRequest {
+   initialcheck none;
+   parameter Request Structure(NewRequestStructure);
+}
+```
+
+- `this` is only used in the dialog's declarations. The caller always passes a named variable; `dialog X(this)` and `call SomeAction(this)` don't appear in IFS core.
+- `input this;` can also take a block with an init command: `input this { command InitCommand; }`.
+- To fill a structure variable from the current record or structure, use `copy this into <Var>;`. `copy <Var> into this;` copies the other way. See [[Commands and Expressions]].
+- In 25R1 core, about 130 dialogs use `input this`, and a few also use `output this`. Most dialogs list their parameters instead.
+
+---
+
 ## Patterns & Tips
 
 > [!tip] Always Verify the `enabled` Condition on OK
@@ -187,7 +237,7 @@ command AddIndirectClockingCommand for SomeEntity {
 > Defining a dialog directly in a `.client` file means it can only be opened from that one client. If the same dialog might be useful from multiple screens, define it in a `.fragment` file and include the fragment wherever needed.
 
 > [!warning] Input Parameters Must Match the Structure Attributes
-> Every parameter in `input(Param1, Param2, ...)` must correspond to an attribute declared in the structure or virtual. A mismatch between the input parameter list and the structure attributes causes a build error.
+> Every parameter in `input(Param1, Param2, ...)` must correspond to an attribute declared in the structure. A mismatch between the input parameter list and the structure attributes causes a build error.
 
 > [!warning] Don't Confuse `command InitCommand` (in dialog) with `init command` (in assistant)
 > Dialogs reference a named command in the `input { command InitCommandName; }` block. Assistants use a different syntax: `init command { execute { ... } }` inline. Don't mix the patterns.
@@ -197,8 +247,7 @@ command AddIndirectClockingCommand for SomeEntity {
 ## See Also
 
 - [[Fragment]] — where dialogs are usually defined
-- [[Structure]] — the flat data container for simple dialogs
-- [[Virtual]] — the data container for dialogs with child lists
+- [[Structure]] — the data container for dialogs
 - [[Group]] — the form content inside a dialog
 - [[Commands and Expressions]] — `exit OK/Cancel`, `call`, `set`, `if/else`
 - [[Fields and LOV]] — field and LOV declarations inside dialog groups

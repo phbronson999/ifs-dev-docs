@@ -22,7 +22,7 @@ related:
 
 # Fragment
 
-A ==.fragment== file is a dual-section file that contains both client-side (UI) and projection-side (data) constructs in one place. It's the primary code-reuse mechanism in Marble — anything that needs to be available to multiple clients or projections lives in a fragment.
+A ==.fragment== file is a dual-section file that contains both client-side (UI) and projection-side (data) constructs in one place. It's the primary code-reuse mechanism in Marble — anything that needs to be available to multiple clients or projections lives in a fragment. Fragments are also used for organization: a large feature can be split across several fragments for readability, even when only one client uses them.
 
 A fragment is included with `include fragment <Name>;` in both the `.client` and `.projection` files that use it. The Marble framework automatically routes:
 - The **CLIENT FRAGMENTS** section → into the client
@@ -38,7 +38,7 @@ A fragment is included with `include fragment <Name>;` in both the `.client` and
 > ----------------------------- CLIENT FRAGMENTS ------------------------------
 >
 > -- UI constructs: dialogs, groups, commands, selectors
-> dialog <DialogName> for <StructureOrVirtual> { ... }
+> dialog <DialogName> for <Structure> { ... }
 > group <GroupName> for <StructureOrVirtual> { ... }
 > command <CommandName> for <Entity> { ... }
 >
@@ -222,6 +222,32 @@ query UserAllowedSiteLov {
    }
 }
 ```
+
+---
+
+## Fragments That Include Other Fragments
+
+A fragment can include other fragments in a `FRAGMENTS` section above `CLIENT FRAGMENTS`. A client or projection that includes the outer fragment gets the included fragment's constructs too, so it only needs the one `include fragment` line.
+
+This is useful for organization. For example, a utility fragment with a feature's commands, dialogs and actions can keep a large assistant in its own fragment and include it. The two could be written as one fragment, but separating them keeps each file readable:
+
+```marble
+fragment ExampleQaUtil;
+component EXAMPLE;
+layer Cust;
+description "QA process items";
+
+--------------------------------- FRAGMENTS ---------------------------------
+include fragment ExampleQaAssistant;
+
+----------------------------- CLIENT FRAGMENTS ------------------------------
+-- commands and dialogs for the QA process
+
+--------------------------- PROJECTION FRAGMENTS ----------------------------
+-- structures, functions and actions for the QA process
+```
+
+The client and projection include only `ExampleQaUtil`; the assistant in `ExampleQaAssistant` comes with it. Nested includes are common in IFS core: about a quarter of the 25R1 core fragments include another fragment.
 
 ---
 

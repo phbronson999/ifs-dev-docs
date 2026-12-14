@@ -20,7 +20,7 @@ related:
 
 # Pages
 
-A ==page== is the top-level screen container in a client file. It binds to an [[Entityset]] (the data source) and declares which visual components — lists, groups, cards, charts — are displayed. Every page has a name, a data source (`using`), and at least one component.
+A ==page== is the top-level screen container in a client file. It usually binds to an [[Entityset]] (the data source) and declares which visual components — lists, groups, cards, charts — are displayed. A page can also leave out `using` and let its components provide their own data; see [[#Pages Without `using`]].
 
 Pages are navigated to either from a [[Navigator]] entry or programmatically via a `navigate` command.
 
@@ -50,7 +50,7 @@ Pages are navigated to either from a [[Navigator]] entry or programmatically via
 | Keyword | Required | Description |
 |---------|----------|-------------|
 | `page` | Yes | Declares the page. Name must be unique within the client. Convention: `List`, `Form`, or a descriptive noun. |
-| `using <EntitysetName>` | Yes | The [[Entityset]] this page reads from. The entityset must be declared in the projection. |
+| `using <EntitysetName>` | No | The [[Entityset]] this page reads from. The entityset must be declared in the projection. Most pages have one. |
 | `label` | No | Text shown in the Aurena breadcrumb / page title. |
 | `startupmode` | No | Controls whether data loads immediately: `search` (user must search first), `edit` (opens directly editable). |
 | `list <Name>` | No | Embeds a list component defined elsewhere in the client. |
@@ -74,6 +74,23 @@ page List using ShopOrderCostUtilSet {
    list ActualCostDetailsList;     -- the list component defined in the same file
 }
 ```
+
+---
+
+## Pages Without `using`
+
+A page doesn't need a page-level data source. Leave out `using`, and give each component its own: an entityset, or a projection function with parameters.
+
+```marble
+page Overview {
+   label = "Overview";
+   initcontext PageInitContext;
+   list OpenRequestList using OpenRequestSet;
+   list ClosedRequestList using GetClosedRequests(initcontext.Company);
+}
+```
+
+This is uncommon but valid. In 25R1 core, about 2% of pages (127 of roughly 7,000) have no `using`. They're used for pages that show several unrelated lists, a dashboard-style selector and singleton fed by functions, a calendar, or a plugin.
 
 ---
 
@@ -189,13 +206,13 @@ page SomePage using SomeEntitySet {
 > The `list Child(ArrayName) bind ParentList` syntax requires that the parent entity in the projection declares `array ArrayName(...) to ChildEntity(...)`. Without the projection array declaration, the bind has nothing to connect to.
 
 > [!warning] `using` Must Reference a Declared Entityset
-> The entityset name in `using <Name>` must be declared in the projection with `entityset <Name> for ...`. Referencing an undeclared entityset produces a build error. Remember: entitysets are in the projection, not the client.
+> When a page has `using`, the entityset name in `using <Name>` must be declared in the projection with `entityset <Name> for ...`. Referencing an undeclared entityset produces a build error. Remember: entitysets are in the projection, not the client.
 
 ---
 
 ## See Also
 
-- [[Entityset]] — the data source the page binds to
+- [[Entityset]] — the data source a page usually binds to
 - [[List]] — the list component used inside pages
 - [[Group]] — the form group component
 - [[Navigator]] — entries that open pages

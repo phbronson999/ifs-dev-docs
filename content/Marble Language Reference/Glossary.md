@@ -146,7 +146,7 @@ A form panel — a labeled container of `field` and `lov` declarations that rend
 ## I
 
 **InitCommand** `[Client]`
-A conventional name for a command on a virtual entity that runs when a dialog or assistant first opens. It pre-populates fields using `call` and `set` statements. Not a reserved keyword — it's a naming convention. See [[Dialog]].
+A conventional name for a command that runs when a dialog or assistant first opens. It pre-populates fields using `call` and `set` statements. Not a reserved keyword — it's a naming convention. See [[Dialog]].
 
 ---
 

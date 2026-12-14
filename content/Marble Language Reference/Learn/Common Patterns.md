@@ -175,7 +175,7 @@ group TimesheetGroup for TimesheetEntry {
 **Problem:** A dialog should open with certain fields pre-filled — either from the calling record, from the user's session context, or from a server function.
 
 ```marble
--- In the virtual entity's structure (projection side):
+-- In the structure (projection side):
 -- structure AddClockingStructure {
 --    attribute ContractIn    Text;    -- passed in from the caller
 --    attribute Contract      Text;    -- will be set by InitCommand
@@ -187,23 +187,8 @@ group TimesheetGroup for TimesheetEntry {
 dialog AddClockingDialog for AddClockingStructure {
    label = "Add Clocking";
 
-   input(ContractIn, EmployeeIdIn);    -- values passed from the calling command
-
-   init command {
-      execute {
-         -- Use the passed-in value, or fall back to user's default site:
-         if [ContractIn = null] {
-            call FrameStartupUserIndirect() into Contract;
-         }
-         else {
-            set Contract = ContractIn;
-         }
-
-         -- Pre-set employee if called with one, else leave blank for user to fill:
-         if [EmployeeIdIn != null] {
-            set EmployeeId = EmployeeIdIn;
-         }
-      }
+   input(ContractIn, EmployeeIdIn) {    -- values passed from the calling command
+      command InitCommand;              -- runs when the dialog opens
    }
 
    group AddClockingGroup;
@@ -212,13 +197,30 @@ dialog AddClockingDialog for AddClockingStructure {
       command CancelCommand;
    }
 }
+
+command InitCommand for AddClockingStructure {
+   execute {
+      -- Use the passed-in value, or fall back to user's default site:
+      if [ContractIn = null] {
+         call FrameStartupUserIndirect() into Contract;
+      }
+      else {
+         set Contract = ContractIn;
+      }
+
+      -- Pre-set employee if called with one, else leave blank for user to fill:
+      if [EmployeeIdIn != null] {
+         set EmployeeId = EmployeeIdIn;
+      }
+   }
+}
 ```
 
-**Why it works:** `init command` runs automatically when the dialog opens, before the user sees the form. The `input(...)` declaration passes values from the calling context into the virtual structure's "In" attributes, which the init command then reads.
+**Why it works:** the command named in the `input(...) { }` block runs automatically when the dialog opens, before the user sees the form. The `input(...)` declaration passes values from the calling context into the structure's "In" attributes, which the init command then reads.
 
 **Convention:** Name input parameters `<AttrName>In` — e.g., `ContractIn`, `EmployeeIdIn`. The init command reads these and uses `set` to populate the actual working attributes. This keeps the input contract explicit and readable.
 
-> [!related] [[Dialog]], [[Virtual]], [[Commands and Expressions]]
+> [!related] [[Dialog]], [[Structure]], [[Commands and Expressions]]
 
 ---
 

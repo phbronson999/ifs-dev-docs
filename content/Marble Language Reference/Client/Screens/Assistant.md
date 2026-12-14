@@ -400,6 +400,65 @@ warningsenabled = FinishExecute, StartClockings, CheckEmployeeBeforeStartOp;
 
 ---
 
+## Customizing a Core Assistant
+
+### Prefer Overriding the Elements the Assistant Uses
+
+Most of an assistant's content isn't in the assistant itself. Its steps reference groups, lists and selectors that are declared separately in the client. If your change belongs to one of those, `@Override` that element in your Cust client and leave the assistant alone:
+
+```marble
+@Override
+group ReceiptOptionsGroup for ExampleReceipt {
+   field MustWeigh {
+      label = "Needs Weight";
+      editable = [false];
+   }
+}
+
+@Override
+list ByproductToReceiveList for ByproductToReceiveVrt {
+   lov LocationNoRef with ReferenceExampleLocationSelector using GetAllowedLocations(OrderNo) {
+      description = LocationNoRef.LocationName;
+   }
+}
+```
+
+The change shows up in every step that uses the group or list, and none of the assistant's code is copied into your layer.
+
+### Overriding the Assistant Itself
+
+When the change has to go in the assistant, for example a new step, use `@Override assistant`:
+
+```marble
+@Override
+assistant ExampleReceiveAssistant using ExampleReceiveSet {
+   steps {
+      step WeighHandlingUnit {
+         visible = [MustWeigh];
+         valid   = [MustWeigh and GrossWeight != null];
+         label   = "Weigh Handling Unit";
+         group {
+            field GrossWeight;
+         }
+      }
+      final step {
+      }
+      cancelled step {
+      }
+   }
+}
+```
+
+- **New steps go after the core steps.** That works when your step should come last. To put it between core steps, `@Override` isn't enough: you need `@Overtake` and a copy of the whole assistant.
+- **A command you re-declare replaces the core one.** Writing `finish command` in the override replaces core's `enabled` expression and `execute` block. To add one condition or one call, copy core's whole `enabled` expression and `execute` block into your layer and make the change in the copy. IFS core uses `super;` in overridden top-level commands, but has no example of it inside an overridden assistant.
+- **Copied core code has to be maintained.** When IFS changes the original in an update, your copy doesn't change with it. Compare it with the new core version on every upgrade.
+
+**Check the result.** Test the assistant in the client. In more complex cases, where the layering makes it hard to tell what your layer inherits from core and what it replaces, also look at the generated client code in the `.cpi` file to confirm what your layer actually produced.
+
+These points were checked against a working 25R1 Cust override of a core assistant and the 25R1 core file it overrides. Behavior may differ in other releases.
+
+---
+
 ## Patterns & Tips
 
 > [!tip] Use `singlestep` for Simple "Wizard" Dialogs
