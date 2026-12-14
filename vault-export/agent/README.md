@@ -7,8 +7,8 @@ An offline copy of the [IFS Cust Developer Docs](https://phbronson999.github.io/
 
 ## Open it in Obsidian
 
-1. Unzip this folder somewhere you keep notes.
-2. In Obsidian, choose **Open folder as vault** and pick the `IFS-Dev-Docs` folder.
+1. Unzip the download. Windows **Extract All** puts it in a folder named `IFS-Dev-Docs-Vault`; on other systems, unzip it into a new, empty folder.
+2. In Obsidian, choose **Open folder as vault** and pick that folder: the one with this README in it.
 3. When Obsidian asks whether to trust the vault's plugins, choose **Trust author and enable plugins**. This turns on the bundled **Marble Syntax Highlighting** plugin, which colors ` ```marble ` code blocks in reading view.
 
 The section README notes list their pages with Obsidian **Bases**, a core plugin that's turned on in the bundled settings.

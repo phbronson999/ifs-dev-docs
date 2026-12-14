@@ -13,7 +13,9 @@ import path from "node:path"
 import { zipSync } from "fflate"
 
 const repoRoot = process.cwd()
-const vaultRoot = "IFS-Dev-Docs"
+// No wrapper folder: Windows "Extract All" already unzips into a folder named
+// after the zip, and that folder has to be the vault root for Obsidian to find
+// .obsidian/ (and the bundled plugin).
 const outFile = path.join(repoRoot, "public", "IFS-Dev-Docs-Vault.zip")
 
 // [source folder, folder inside the vault]
@@ -51,7 +53,7 @@ for (const [src, dest] of sources) {
   if (files.length === 0) throw new Error(`${src}/ is empty. Run \`npm run sync\` first.`)
   for (const file of files) {
     const rel = path.relative(srcDir, file).split(path.sep).join("/")
-    const zipPath = [vaultRoot, dest, rel].filter(Boolean).join("/")
+    const zipPath = [dest, rel].filter(Boolean).join("/")
     if (entries[zipPath]) throw new Error(`Two sources write ${zipPath}`)
     entries[zipPath] = new Uint8Array(await fs.readFile(file))
   }
