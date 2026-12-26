@@ -12,7 +12,7 @@
     "url": "https://github.com/jackyzha0/quartz.git"
   },
   "scripts": {
-    "sync": "node scripts/sync-content.mjs && node scripts/sync-export-assets.mjs",
+    "sync": "node scripts/sync-content.mjs && node scripts/sync-export-assets.mjs && node scripts/build-home-nav.mjs",
     "plugins": "node scripts/install-plugins.mjs",
     "quartz": "./quartz/bootstrap-cli.mjs",
     "docs": "npx quartz build --serve -d docs",

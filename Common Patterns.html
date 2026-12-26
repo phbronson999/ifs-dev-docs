@@ -174,6 +174,10 @@
     .nav-section.client .nav-link:hover { color: #79c0ff; }
     .nav-section.proj   .nav-link:hover { color: #56d364; }
     .nav-section.base   .nav-link:hover { color: #ffa657; }
+    .nav-section.other     .nav-link:hover { color: #e3b341; }
+    .nav-section.analytics .nav-link:hover { color: #39c5cf; }
+    .nav-section.deploy    .nav-link:hover { color: #f778ba; }
+    .nav-section.lce       .nav-link:hover { color: #ff7b72; }
 
     /* Standalone link (no group) */
     .nav-link-standalone {
@@ -459,7 +463,7 @@
 
   <div class="sidebar-nav">
 
-    <!-- ── START HERE ── -->
+    <!-- nav:start (written by scripts/build-home-nav.mjs from plugins/marble-sidebar/src/nav.json) -->
     <div class="nav-section learn">
       <div class="nav-section-label">Start Here</div>
       <a class="nav-link-standalone" href="marble-language-reference/thinking-in-marble">
@@ -467,6 +471,9 @@
       </a>
       <a class="nav-link-standalone" href="marble-language-reference/glossary">
         <span style="font-size:13px;">📖</span> Glossary
+      </a>
+      <a class="nav-link-standalone" href="marble-language-reference/readme">
+        <span style="font-size:13px;">📑</span> Marble README
       </a>
       <details class="nav-group" open>
         <summary><span style="font-size:11px;">📚</span> Learn Path <span class="chevron">▶</span></summary>
@@ -478,11 +485,10 @@
       </details>
     </div>
 
-    <!-- ── CLIENT LAYER ── -->
     <div class="nav-section client">
       <div class="nav-section-label">Client Layer</div>
       <a class="nav-link-standalone" href="marble-language-reference/client/property-index">
-        <span style="font-size:11px;">📋</span> Property Index
+        <span style="font-size:13px;">📋</span> Property Index
       </a>
       <details class="nav-group" open>
         <summary><span style="font-size:11px;">📂</span> Overview <span class="chevron">▶</span></summary>
@@ -506,6 +512,7 @@
         <div class="nav-sub">
           <a class="nav-link" href="marble-language-reference/client/layout/list"><span class="dot"></span>List</a>
           <a class="nav-link" href="marble-language-reference/client/layout/group"><span class="dot"></span>Group</a>
+          <a class="nav-link" href="marble-language-reference/client/layout/singleton"><span class="dot"></span>Singleton</a>
           <a class="nav-link" href="marble-language-reference/client/layout/layout-controls"><span class="dot"></span>Layout Controls</a>
           <a class="nav-link" href="marble-language-reference/client/layout/card-and-sheet"><span class="dot"></span>Card and Sheet</a>
         </div>
@@ -519,6 +526,8 @@
           <a class="nav-link" href="marble-language-reference/client/controls/input-controls"><span class="dot"></span>Input Controls</a>
           <a class="nav-link" href="marble-language-reference/client/controls/charts"><span class="dot"></span>Charts</a>
           <a class="nav-link" href="marble-language-reference/client/controls/data-views"><span class="dot"></span>Data Views</a>
+          <a class="nav-link" href="marble-language-reference/client/controls/stacked-calendar-and-scheduling"><span class="dot"></span>Stacked Calendar and Scheduling</a>
+          <a class="nav-link" href="marble-language-reference/client/controls/plugin"><span class="dot"></span>Plugin</a>
           <a class="nav-link" href="marble-language-reference/client/controls/utility-controls"><span class="dot"></span>Utility Controls</a>
         </div>
       </details>
@@ -526,19 +535,23 @@
         <summary><span style="font-size:11px;">💡</span> Concepts <span class="chevron">▶</span></summary>
         <div class="nav-sub">
           <a class="nav-link" href="marble-language-reference/client/concepts/commands-and-expressions"><span class="dot"></span>Commands and Expressions</a>
+          <a class="nav-link" href="marble-language-reference/client/concepts/interpolation"><span class="dot"></span>Interpolation</a>
           <a class="nav-link" href="marble-language-reference/client/concepts/emphasis-and-colors"><span class="dot"></span>Emphasis and Colors</a>
           <a class="nav-link" href="marble-language-reference/client/concepts/selector-and-search-context"><span class="dot"></span>Selector and Search Context</a>
+          <a class="nav-link" href="marble-language-reference/client/concepts/ai-and-copilot"><span class="dot"></span>AI and Copilot</a>
         </div>
       </details>
     </div>
 
-    <!-- ── PROJECTION LAYER ── -->
     <div class="nav-section proj">
       <div class="nav-section-label">Projection Layer</div>
       <details class="nav-group">
         <summary><span style="font-size:11px;">📄</span> Overview <span class="chevron">▶</span></summary>
         <div class="nav-sub">
           <a class="nav-link" href="marble-language-reference/projection/overview/projection-file-structure"><span class="dot"></span>Projection File Structure</a>
+          <a class="nav-link" href="marble-language-reference/projection/overview/plsvc-file"><span class="dot"></span>PLSVC File</a>
+          <a class="nav-link" href="marble-language-reference/projection/overview/java-implementation"><span class="dot"></span>Java Implementation</a>
+          <a class="nav-link" href="marble-language-reference/projection/overview/odata-endpoints-and-debugging"><span class="dot"></span>OData Endpoints and Debugging</a>
         </div>
       </details>
       <details class="nav-group">
@@ -546,6 +559,7 @@
         <div class="nav-sub">
           <a class="nav-link" href="marble-language-reference/projection/entities/entity"><span class="dot"></span>Entity</a>
           <a class="nav-link" href="marble-language-reference/projection/entities/entityset"><span class="dot"></span>Entityset</a>
+          <a class="nav-link" href="marble-language-reference/projection/entities/singleton"><span class="dot"></span>Singleton</a>
           <a class="nav-link" href="marble-language-reference/projection/entities/virtual"><span class="dot"></span>Virtual</a>
           <a class="nav-link" href="marble-language-reference/projection/entities/query"><span class="dot"></span>Query</a>
           <a class="nav-link" href="marble-language-reference/projection/entities/structure"><span class="dot"></span>Structure</a>
@@ -564,22 +578,25 @@
         <div class="nav-sub">
           <a class="nav-link" href="marble-language-reference/projection/operations/action"><span class="dot"></span>Action</a>
           <a class="nav-link" href="marble-language-reference/projection/operations/function"><span class="dot"></span>Function</a>
+          <a class="nav-link" href="marble-language-reference/projection/operations/lu-dependencies"><span class="dot"></span>LU Dependencies</a>
         </div>
       </details>
     </div>
 
-    <!-- ── BASE SERVER ── -->
     <div class="nav-section base">
       <div class="nav-section-label">Base Server</div>
       <a class="nav-link-standalone" href="base-server-reference/readme">
-        <span style="font-size:11px;">📑</span> README
+        <span style="font-size:13px;">📑</span> README
       </a>
       <details class="nav-group">
         <summary><span style="font-size:11px;">🔷</span> Constructs <span class="chevron">▶</span></summary>
         <div class="nav-sub">
           <a class="nav-link" href="base-server-reference/constructs/entity-(base-server)"><span class="dot"></span>Entity</a>
           <a class="nav-link" href="base-server-reference/constructs/enumeration-(base-server)"><span class="dot"></span>Enumeration</a>
+          <a class="nav-link" href="base-server-reference/constructs/lookup-(base-server)"><span class="dot"></span>Lookup</a>
           <a class="nav-link" href="base-server-reference/constructs/utility-(base-server)"><span class="dot"></span>Utility</a>
+          <a class="nav-link" href="base-server-reference/constructs/sequence-(base-server)"><span class="dot"></span>Sequence</a>
+          <a class="nav-link" href="base-server-reference/constructs/cross-edition-trigger-(base-server)"><span class="dot"></span>Cross-Edition Trigger</a>
           <a class="nav-link" href="base-server-reference/constructs/overview-diagram"><span class="dot"></span>Overview Diagram</a>
         </div>
       </details>
@@ -587,11 +604,119 @@
         <summary><span style="font-size:11px;">🔖</span> Metadata <span class="chevron">▶</span></summary>
         <div class="nav-sub">
           <a class="nav-link" href="base-server-reference/metadata/attribute-control-flags"><span class="dot"></span>Attribute Control Flags</a>
+          <a class="nav-link" href="base-server-reference/metadata/code-generation-properties"><span class="dot"></span>Code Generation Properties</a>
           <a class="nav-link" href="base-server-reference/metadata/pl-sql-annotations"><span class="dot"></span>PL/SQL Annotations</a>
         </div>
       </details>
     </div>
 
+    <div class="nav-section other">
+      <div class="nav-section-label">Other Model Types</div>
+      <a class="nav-link-standalone" href="other-model-types-reference/readme">
+        <span style="font-size:13px;">📑</span> README
+      </a>
+      <details class="nav-group">
+        <summary><span style="font-size:11px;">🧱</span> Model Types <span class="chevron">▶</span></summary>
+        <div class="nav-sub">
+          <a class="nav-link" href="other-model-types-reference/business-object-model"><span class="dot"></span>Business Object Model</a>
+          <a class="nav-link" href="other-model-types-reference/database-change-model"><span class="dot"></span>Database Change Model</a>
+          <a class="nav-link" href="other-model-types-reference/mobile-app-model"><span class="dot"></span>Mobile App Model</a>
+          <a class="nav-link" href="other-model-types-reference/outbound-model"><span class="dot"></span>Outbound Model</a>
+          <a class="nav-link" href="other-model-types-reference/portlet-model"><span class="dot"></span>Portlet Model</a>
+          <a class="nav-link" href="other-model-types-reference/scheduling-model"><span class="dot"></span>Scheduling Model</a>
+          <a class="nav-link" href="other-model-types-reference/searchdomain-model"><span class="dot"></span>Searchdomain Model</a>
+          <a class="nav-link" href="other-model-types-reference/server-package-model"><span class="dot"></span>Server Package Model</a>
+          <a class="nav-link" href="other-model-types-reference/transformer-model"><span class="dot"></span>Transformer Model</a>
+          <a class="nav-link" href="other-model-types-reference/webservice-model"><span class="dot"></span>Webservice Model</a>
+          <a class="nav-link" href="other-model-types-reference/test-case"><span class="dot"></span>Test Case</a>
+          <a class="nav-link" href="other-model-types-reference/antlr-token-(marble-internal)"><span class="dot"></span>Antlr Token (Marble Internal)</a>
+        </div>
+      </details>
+    </div>
+
+    <div class="nav-section analytics">
+      <div class="nav-section-label">Analytics</div>
+      <a class="nav-link-standalone" href="analytics-reference/readme">
+        <span style="font-size:13px;">📑</span> README
+      </a>
+      <details class="nav-group">
+        <summary><span style="font-size:11px;">📊</span> Tabular Model <span class="chevron">▶</span></summary>
+        <div class="nav-sub">
+          <a class="nav-link" href="analytics-reference/tabular-model/information-source-diagram"><span class="dot"></span>Information Source Diagram</a>
+          <a class="nav-link" href="analytics-reference/tabular-model/analysis-model"><span class="dot"></span>Analysis Model</a>
+          <a class="nav-link" href="analytics-reference/tabular-model/fact-model"><span class="dot"></span>Fact Model</a>
+          <a class="nav-link" href="analytics-reference/tabular-model/dimension-model"><span class="dot"></span>Dimension Model</a>
+          <a class="nav-link" href="analytics-reference/tabular-model/filter-model"><span class="dot"></span>Filter Model</a>
+          <a class="nav-link" href="analytics-reference/tabular-model/analysis-data-source"><span class="dot"></span>Analysis Data Source</a>
+          <a class="nav-link" href="analytics-reference/tabular-model/parquet-data-source"><span class="dot"></span>Parquet Data Source</a>
+        </div>
+      </details>
+      <details class="nav-group">
+        <summary><span style="font-size:11px;">🏛</span> Lobby <span class="chevron">▶</span></summary>
+        <div class="nav-sub">
+          <a class="nav-link" href="analytics-reference/lobby/lobby-element"><span class="dot"></span>Lobby Element</a>
+          <a class="nav-link" href="analytics-reference/lobby/lobby-data-source"><span class="dot"></span>Lobby Data Source</a>
+        </div>
+      </details>
+    </div>
+
+    <div class="nav-section deploy">
+      <div class="nav-section-label">Deployment and Installation</div>
+      <a class="nav-link-standalone" href="deployment-and-installation-reference/readme">
+        <span style="font-size:13px;">📑</span> README
+      </a>
+      <details class="nav-group">
+        <summary><span style="font-size:11px;">📦</span> Components <span class="chevron">▶</span></summary>
+        <div class="nav-sub">
+          <a class="nav-link" href="deployment-and-installation-reference/setting-up-a-cust-component"><span class="dot"></span>Setting Up a Cust Component</a>
+          <a class="nav-link" href="deployment-and-installation-reference/component-folder-and-file-structure"><span class="dot"></span>Component Folder and File Structure</a>
+          <a class="nav-link" href="deployment-and-installation-reference/component-deployment-profile-file"><span class="dot"></span>Component Deployment Profile File</a>
+          <a class="nav-link" href="deployment-and-installation-reference/dynamic-component-dependencies"><span class="dot"></span>Dynamic Component Dependencies</a>
+          <a class="nav-link" href="deployment-and-installation-reference/customization-naming"><span class="dot"></span>Customization Naming</a>
+          <a class="nav-link" href="deployment-and-installation-reference/generated-files"><span class="dot"></span>Generated Files</a>
+        </div>
+      </details>
+    </div>
+
+    <div class="nav-section lce">
+      <div class="nav-section-label">Lifecycle Experience</div>
+      <a class="nav-link-standalone" href="lifecycle-experience-reference/readme">
+        <span style="font-size:13px;">📑</span> README
+      </a>
+      <a class="nav-link-standalone" href="lifecycle-experience-reference/lifecycle-experience-overview">
+        <span style="font-size:13px;">🗺</span> Lifecycle Experience Overview
+      </a>
+      <details class="nav-group">
+        <summary><span style="font-size:11px;">🏗</span> Build Place <span class="chevron">▶</span></summary>
+        <div class="nav-sub">
+          <a class="nav-link" href="lifecycle-experience-reference/customization-development-flow"><span class="dot"></span>Customization Development Flow</a>
+          <a class="nav-link" href="lifecycle-experience-reference/build-place-self-service"><span class="dot"></span>Build Place Self-Service</a>
+          <a class="nav-link" href="lifecycle-experience-reference/build-place-test-data"><span class="dot"></span>Build Place Test Data</a>
+          <a class="nav-link" href="lifecycle-experience-reference/report-development-in-the-build-place"><span class="dot"></span>Report Development in the Build Place</a>
+          <a class="nav-link" href="lifecycle-experience-reference/configuration-management"><span class="dot"></span>Configuration Management</a>
+        </div>
+      </details>
+      <details class="nav-group">
+        <summary><span style="font-size:11px;">🔄</span> Updates and Fixes <span class="chevron">▶</span></summary>
+        <div class="nav-sub">
+          <a class="nav-link" href="lifecycle-experience-reference/service-and-release-updates"><span class="dot"></span>Service and Release Updates</a>
+          <a class="nav-link" href="lifecycle-experience-reference/temporary-core-fix"><span class="dot"></span>Temporary Core Fix</a>
+          <a class="nav-link" href="lifecycle-experience-reference/lec-troubleshooting"><span class="dot"></span>LEC Troubleshooting</a>
+        </div>
+      </details>
+      <details class="nav-group">
+        <summary><span style="font-size:11px;">🚚</span> Use Places <span class="chevron">▶</span></summary>
+        <div class="nav-sub">
+          <a class="nav-link" href="lifecycle-experience-reference/managed/managed-cloud-use-place"><span class="dot"></span>Managed Cloud Use Place</a>
+          <a class="nav-link" href="lifecycle-experience-reference/remote/remote-use-place"><span class="dot"></span>Remote Use Place</a>
+          <a class="nav-link" href="lifecycle-experience-reference/remote/deliveries-to-a-remote-use-place"><span class="dot"></span>Deliveries to a Remote Use Place</a>
+          <a class="nav-link" href="lifecycle-experience-reference/remote/access-studio-for-remote-installations"><span class="dot"></span>Access Studio for Remote Installations</a>
+          <a class="nav-link" href="lifecycle-experience-reference/remote/installer-logs-and-troubleshooting"><span class="dot"></span>Installer Logs and Troubleshooting</a>
+        </div>
+      </details>
+    </div>
+
+    <!-- nav:end -->
   </div><!-- /sidebar-nav -->
 </nav>
 

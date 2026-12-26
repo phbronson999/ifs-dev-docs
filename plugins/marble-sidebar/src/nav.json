@@ -1,0 +1,277 @@
+[
+  {
+    "key": "learn",
+    "label": "Start Here",
+    "standalone": [
+      { "icon": "🧠", "label": "Thinking in Marble", "slug": "marble-language-reference/thinking-in-marble" },
+      { "icon": "📖", "label": "Glossary", "slug": "marble-language-reference/glossary" },
+      { "icon": "📑", "label": "Marble README", "slug": "marble-language-reference/readme" }
+    ],
+    "groups": [
+      {
+        "icon": "📚",
+        "label": "Learn Path",
+        "open": true,
+        "links": [
+          { "label": "Build Your First Screen", "slug": "marble-language-reference/learn/build-your-first-screen" },
+          { "label": "Common Patterns", "slug": "marble-language-reference/learn/common-patterns" },
+          { "label": "Build a Complete Feature", "slug": "marble-language-reference/learn/build-a-complete-feature" }
+        ]
+      }
+    ]
+  },
+  {
+    "key": "client",
+    "label": "Client Layer",
+    "standalone": [
+      { "icon": "📋", "label": "Property Index", "slug": "marble-language-reference/client/property-index" }
+    ],
+    "groups": [
+      {
+        "icon": "📂",
+        "label": "Overview",
+        "homeOpen": true,
+        "links": [
+          { "label": "Client File Structure", "slug": "marble-language-reference/client/overview/client-file-structure" },
+          { "label": "Fragment", "slug": "marble-language-reference/client/overview/fragment" },
+          { "label": "Declaration Order Rules", "slug": "marble-language-reference/client/overview/declaration-order-rules" }
+        ]
+      },
+      {
+        "icon": "🖥",
+        "label": "Screens",
+        "links": [
+          { "label": "Pages", "slug": "marble-language-reference/client/screens/pages" },
+          { "label": "Dialog", "slug": "marble-language-reference/client/screens/dialog" },
+          { "label": "Assistant", "slug": "marble-language-reference/client/screens/assistant" },
+          { "label": "Navigator", "slug": "marble-language-reference/client/screens/navigator" }
+        ]
+      },
+      {
+        "icon": "⬜",
+        "label": "Layout",
+        "links": [
+          { "label": "List", "slug": "marble-language-reference/client/layout/list" },
+          { "label": "Group", "slug": "marble-language-reference/client/layout/group" },
+          { "label": "Singleton", "slug": "marble-language-reference/client/layout/singleton" },
+          { "label": "Layout Controls", "slug": "marble-language-reference/client/layout/layout-controls" },
+          { "label": "Card and Sheet", "slug": "marble-language-reference/client/layout/card-and-sheet" }
+        ]
+      },
+      {
+        "icon": "🧩",
+        "label": "Controls",
+        "links": [
+          { "label": "Fields and LOV", "slug": "marble-language-reference/client/controls/fields-and-lov" },
+          { "label": "Advanced Controls", "slug": "marble-language-reference/client/controls/advanced-controls" },
+          { "label": "Display Controls", "slug": "marble-language-reference/client/controls/display-controls" },
+          { "label": "Input Controls", "slug": "marble-language-reference/client/controls/input-controls" },
+          { "label": "Charts", "slug": "marble-language-reference/client/controls/charts" },
+          { "label": "Data Views", "slug": "marble-language-reference/client/controls/data-views" },
+          { "label": "Stacked Calendar and Scheduling", "slug": "marble-language-reference/client/controls/stacked-calendar-and-scheduling" },
+          { "label": "Plugin", "slug": "marble-language-reference/client/controls/plugin" },
+          { "label": "Utility Controls", "slug": "marble-language-reference/client/controls/utility-controls" }
+        ]
+      },
+      {
+        "icon": "💡",
+        "label": "Concepts",
+        "links": [
+          { "label": "Commands and Expressions", "slug": "marble-language-reference/client/concepts/commands-and-expressions" },
+          { "label": "Interpolation", "slug": "marble-language-reference/client/concepts/interpolation" },
+          { "label": "Emphasis and Colors", "slug": "marble-language-reference/client/concepts/emphasis-and-colors" },
+          { "label": "Selector and Search Context", "slug": "marble-language-reference/client/concepts/selector-and-search-context" },
+          { "label": "AI and Copilot", "slug": "marble-language-reference/client/concepts/ai-and-copilot" }
+        ]
+      }
+    ]
+  },
+  {
+    "key": "proj",
+    "label": "Projection Layer",
+    "groups": [
+      {
+        "icon": "📄",
+        "label": "Overview",
+        "links": [
+          { "label": "Projection File Structure", "slug": "marble-language-reference/projection/overview/projection-file-structure" },
+          { "label": "PLSVC File", "slug": "marble-language-reference/projection/overview/plsvc-file" },
+          { "label": "Java Implementation", "slug": "marble-language-reference/projection/overview/java-implementation" },
+          { "label": "OData Endpoints and Debugging", "slug": "marble-language-reference/projection/overview/odata-endpoints-and-debugging" }
+        ]
+      },
+      {
+        "icon": "🗄",
+        "label": "Entities",
+        "links": [
+          { "label": "Entity", "slug": "marble-language-reference/projection/entities/entity" },
+          { "label": "Entityset", "slug": "marble-language-reference/projection/entities/entityset" },
+          { "label": "Singleton", "slug": "marble-language-reference/projection/entities/singleton" },
+          { "label": "Virtual", "slug": "marble-language-reference/projection/entities/virtual" },
+          { "label": "Query", "slug": "marble-language-reference/projection/entities/query" },
+          { "label": "Structure", "slug": "marble-language-reference/projection/entities/structure" }
+        ]
+      },
+      {
+        "icon": "🏷",
+        "label": "Attributes",
+        "links": [
+          { "label": "Enumeration", "slug": "marble-language-reference/projection/attributes/enumeration" },
+          { "label": "References and Arrays", "slug": "marble-language-reference/projection/attributes/references-and-arrays" },
+          { "label": "Attribute Modifiers", "slug": "marble-language-reference/projection/attributes/attribute-modifiers" }
+        ]
+      },
+      {
+        "icon": "⚡",
+        "label": "Operations",
+        "links": [
+          { "label": "Action", "slug": "marble-language-reference/projection/operations/action" },
+          { "label": "Function", "slug": "marble-language-reference/projection/operations/function" },
+          { "label": "LU Dependencies", "slug": "marble-language-reference/projection/operations/lu-dependencies" }
+        ]
+      }
+    ]
+  },
+  {
+    "key": "base",
+    "label": "Base Server",
+    "standalone": [{ "icon": "📑", "label": "README", "slug": "base-server-reference/readme" }],
+    "groups": [
+      {
+        "icon": "🔷",
+        "label": "Constructs",
+        "links": [
+          { "label": "Entity", "slug": "base-server-reference/constructs/entity-(base-server)" },
+          { "label": "Enumeration", "slug": "base-server-reference/constructs/enumeration-(base-server)" },
+          { "label": "Lookup", "slug": "base-server-reference/constructs/lookup-(base-server)" },
+          { "label": "Utility", "slug": "base-server-reference/constructs/utility-(base-server)" },
+          { "label": "Sequence", "slug": "base-server-reference/constructs/sequence-(base-server)" },
+          { "label": "Cross-Edition Trigger", "slug": "base-server-reference/constructs/cross-edition-trigger-(base-server)" },
+          { "label": "Overview Diagram", "slug": "base-server-reference/constructs/overview-diagram" }
+        ]
+      },
+      {
+        "icon": "🔖",
+        "label": "Metadata",
+        "links": [
+          { "label": "Attribute Control Flags", "slug": "base-server-reference/metadata/attribute-control-flags" },
+          { "label": "Code Generation Properties", "slug": "base-server-reference/metadata/code-generation-properties" },
+          { "label": "PL/SQL Annotations", "slug": "base-server-reference/metadata/pl-sql-annotations" }
+        ]
+      }
+    ]
+  },
+  {
+    "key": "other",
+    "label": "Other Model Types",
+    "standalone": [{ "icon": "📑", "label": "README", "slug": "other-model-types-reference/readme" }],
+    "groups": [
+      {
+        "icon": "🧱",
+        "label": "Model Types",
+        "links": [
+          { "label": "Business Object Model", "slug": "other-model-types-reference/business-object-model" },
+          { "label": "Database Change Model", "slug": "other-model-types-reference/database-change-model" },
+          { "label": "Mobile App Model", "slug": "other-model-types-reference/mobile-app-model" },
+          { "label": "Outbound Model", "slug": "other-model-types-reference/outbound-model" },
+          { "label": "Portlet Model", "slug": "other-model-types-reference/portlet-model" },
+          { "label": "Scheduling Model", "slug": "other-model-types-reference/scheduling-model" },
+          { "label": "Searchdomain Model", "slug": "other-model-types-reference/searchdomain-model" },
+          { "label": "Server Package Model", "slug": "other-model-types-reference/server-package-model" },
+          { "label": "Transformer Model", "slug": "other-model-types-reference/transformer-model" },
+          { "label": "Webservice Model", "slug": "other-model-types-reference/webservice-model" },
+          { "label": "Test Case", "slug": "other-model-types-reference/test-case" },
+          { "label": "Antlr Token (Marble Internal)", "slug": "other-model-types-reference/antlr-token-(marble-internal)" }
+        ]
+      }
+    ]
+  },
+  {
+    "key": "analytics",
+    "label": "Analytics",
+    "standalone": [{ "icon": "📑", "label": "README", "slug": "analytics-reference/readme" }],
+    "groups": [
+      {
+        "icon": "📊",
+        "label": "Tabular Model",
+        "links": [
+          { "label": "Information Source Diagram", "slug": "analytics-reference/tabular-model/information-source-diagram" },
+          { "label": "Analysis Model", "slug": "analytics-reference/tabular-model/analysis-model" },
+          { "label": "Fact Model", "slug": "analytics-reference/tabular-model/fact-model" },
+          { "label": "Dimension Model", "slug": "analytics-reference/tabular-model/dimension-model" },
+          { "label": "Filter Model", "slug": "analytics-reference/tabular-model/filter-model" },
+          { "label": "Analysis Data Source", "slug": "analytics-reference/tabular-model/analysis-data-source" },
+          { "label": "Parquet Data Source", "slug": "analytics-reference/tabular-model/parquet-data-source" }
+        ]
+      },
+      {
+        "icon": "🏛",
+        "label": "Lobby",
+        "links": [
+          { "label": "Lobby Element", "slug": "analytics-reference/lobby/lobby-element" },
+          { "label": "Lobby Data Source", "slug": "analytics-reference/lobby/lobby-data-source" }
+        ]
+      }
+    ]
+  },
+  {
+    "key": "deploy",
+    "label": "Deployment and Installation",
+    "standalone": [{ "icon": "📑", "label": "README", "slug": "deployment-and-installation-reference/readme" }],
+    "groups": [
+      {
+        "icon": "📦",
+        "label": "Components",
+        "links": [
+          { "label": "Setting Up a Cust Component", "slug": "deployment-and-installation-reference/setting-up-a-cust-component" },
+          { "label": "Component Folder and File Structure", "slug": "deployment-and-installation-reference/component-folder-and-file-structure" },
+          { "label": "Component Deployment Profile File", "slug": "deployment-and-installation-reference/component-deployment-profile-file" },
+          { "label": "Dynamic Component Dependencies", "slug": "deployment-and-installation-reference/dynamic-component-dependencies" },
+          { "label": "Customization Naming", "slug": "deployment-and-installation-reference/customization-naming" },
+          { "label": "Generated Files", "slug": "deployment-and-installation-reference/generated-files" }
+        ]
+      }
+    ]
+  },
+  {
+    "key": "lce",
+    "label": "Lifecycle Experience",
+    "standalone": [
+      { "icon": "📑", "label": "README", "slug": "lifecycle-experience-reference/readme" },
+      { "icon": "🗺", "label": "Lifecycle Experience Overview", "slug": "lifecycle-experience-reference/lifecycle-experience-overview" }
+    ],
+    "groups": [
+      {
+        "icon": "🏗",
+        "label": "Build Place",
+        "links": [
+          { "label": "Customization Development Flow", "slug": "lifecycle-experience-reference/customization-development-flow" },
+          { "label": "Build Place Self-Service", "slug": "lifecycle-experience-reference/build-place-self-service" },
+          { "label": "Build Place Test Data", "slug": "lifecycle-experience-reference/build-place-test-data" },
+          { "label": "Report Development in the Build Place", "slug": "lifecycle-experience-reference/report-development-in-the-build-place" },
+          { "label": "Configuration Management", "slug": "lifecycle-experience-reference/configuration-management" }
+        ]
+      },
+      {
+        "icon": "🔄",
+        "label": "Updates and Fixes",
+        "links": [
+          { "label": "Service and Release Updates", "slug": "lifecycle-experience-reference/service-and-release-updates" },
+          { "label": "Temporary Core Fix", "slug": "lifecycle-experience-reference/temporary-core-fix" },
+          { "label": "LEC Troubleshooting", "slug": "lifecycle-experience-reference/lec-troubleshooting" }
+        ]
+      },
+      {
+        "icon": "🚚",
+        "label": "Use Places",
+        "links": [
+          { "label": "Managed Cloud Use Place", "slug": "lifecycle-experience-reference/managed/managed-cloud-use-place" },
+          { "label": "Remote Use Place", "slug": "lifecycle-experience-reference/remote/remote-use-place" },
+          { "label": "Deliveries to a Remote Use Place", "slug": "lifecycle-experience-reference/remote/deliveries-to-a-remote-use-place" },
+          { "label": "Access Studio for Remote Installations", "slug": "lifecycle-experience-reference/remote/access-studio-for-remote-installations" },
+          { "label": "Installer Logs and Troubleshooting", "slug": "lifecycle-experience-reference/remote/installer-logs-and-troubleshooting" }
+        ]
+      }
+    ]
+  }
+]
