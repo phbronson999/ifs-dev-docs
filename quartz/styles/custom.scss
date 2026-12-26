@@ -3,7 +3,8 @@
 // put your custom CSS here!
 
 // The footer plugin always prints "Created with Quartz vX © year" in its first
-// paragraph. The v4 site removed that line, so hide it.
+// paragraph. The v4 site removed that line, so hide it. The © notice is the
+// footer's `message` in quartz.config.yaml instead.
 footer > p:first-child {
   display: none;
 }
