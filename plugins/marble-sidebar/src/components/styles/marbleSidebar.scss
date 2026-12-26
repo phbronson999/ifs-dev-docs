@@ -23,6 +23,14 @@ $crumbBarHeight: 4rem;
   }
 }
 
+// A jump to a heading (table of contents, #anchor links) stops below the fixed breadcrumb
+// bar instead of behind it. On mobile the bar isn't fixed, so nothing is needed there.
+.center article :is(h1, h2, h3, h4, h5, h6) {
+  @media all and not ($mobile) {
+    scroll-margin-top: $crumbBarHeight;
+  }
+}
+
 // Keep breadcrumbs visible for the whole scroll, not just while .page-header's
 // own (short) box is in view. position:fixed removes it from the grid, so
 // left/width are set to match .center's real bounds via marblesidebar.inline.ts.
