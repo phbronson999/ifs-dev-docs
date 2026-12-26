@@ -23,3 +23,17 @@ footer > p:first-child {
 .table-container code {
   overflow-wrap: normal;
 }
+
+// Below desktop width Quartz puts the right sidebar's graph and backlinks side by side
+// under the note (base.scss). On a phone that squeezes each to half the screen, so stack
+// them, each the full width.
+.page > #quartz-body .sidebar.right {
+  @media all and ($mobile) {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    & > * {
+      flex: none;
+      width: 100%;
+    }
+  }
+}
