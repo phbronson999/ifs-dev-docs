@@ -45,12 +45,12 @@ plugins:
   - source: "@quartz-community/table-of-contents"
     layout:
       display: desktop-only
-  # No footer links. `extends` merges objects key by key, so `links: {}` would
-  # keep the default links: remove each one instead.
+  # Footer links: this site's repo only. `extends` merges objects key by key, so
+  # `links: {}` would keep the default links: replace or remove each one instead.
   - source: "@quartz-community/footer"
     options:
       links:
-        GitHub: null
+        GitHub: https://github.com/phbronson999/ifs-dev-docs
         Discord Community: null
   # Syntax highlighting with the Marble and PL/SQL grammars: a local fork of
   # @quartz-community/syntax-highlighting (plugins/marble-syntax-highlighting)
