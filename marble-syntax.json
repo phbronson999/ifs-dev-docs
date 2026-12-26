@@ -95,7 +95,7 @@
       "patterns": [
         {
           "name": "keyword.other.construct.projection.marble",
-          "match": "\\b(entityset|entity|query|virtual|structure|action|function|enumeration|value)\\b"
+          "match": "\\b(entityset|entity|query|virtual|structure|action|function|enumeration|value|singleton)\\b"
         },
         {
           "name": "keyword.other.modifier.projection.marble",
@@ -104,6 +104,10 @@
         {
           "name": "keyword.other.modifier.projection.marble",
           "match": "\\b(include|category)\\b"
+        },
+        {
+          "name": "keyword.other.modifier.projection.marble",
+          "match": "\\b(to|context|offlinefilter|currentdatafilter|nestedwithcrud|implementation|basedon|alterattribute|syncpolicy|enumerationtype|exec|subset|identifier|computeditem|aggregate|lu)\\b"
         }
       ]
     },
@@ -113,6 +117,10 @@
         {
           "name": "keyword.other.attribute.marble",
           "match": "\\b(label|editable|fetch|format|required|maxlength|multiline|where|size)\\b"
+        },
+        {
+          "name": "keyword.other.attribute.marble",
+          "match": "\\b(insertable|updatable|lovcolumn|default|validate|message|alias|implementationtype|displaytimezone|additionaltimezones|inlined|fileinfo|filename|mimetype)\\b"
         }
       ]
     },
@@ -124,12 +132,28 @@
           "match": "\\b(navigator|entry|page|list|group|dialog|assistant|command|lov|field|step)\\b"
         },
         {
+          "name": "keyword.other.construct.client.marble",
+          "match": "\\b(selector|searchcontext|commandgroup|fieldset|groupingfieldset|groupingfield|repeatingsection|card|sheet|badge|boolean|computedfield|staticfield|static|measure|currency|markdowntext|htmltext|stateindicator|progressfield|radiogroup|ratingcontrol|itempicker|colorpicker|addressfield|daterangefield|datetimepicker|signature|fileselector|contactwidget|imageviewer|jsonviewer|xdviewer|detailsview|objectconnection|processviewer|plugin|barchart|linechart|piechart|funnelchart|radarchart|stackedchart|calendar|stackedcalendar|yearview|timeline|tree|treediagram|ganttchart|boxmatrix|kanbanboard|kanbancard|map|arrange|resizablearrange|tabs|tab|panel|singlestep|steps|smarteditor|digitalsignature)\\b"
+        },
+        {
           "name": "keyword.other.modifier.client.marble",
           "match": "\\b(using|orderby|editmode|startupmode|savemode|bind|enabled|mode|input|output)\\b"
         },
         {
           "name": "keyword.other.modifier.client.marble",
           "match": "\\b(execute|bulkexecute|navigate|bulknavigate|parent|at|index|finish|cancel|dataRow)\\b"
+        },
+        {
+          "name": "keyword.other.modifier.client.marble",
+          "match": "\\b(call|set|if|else|exit|when|variable|global|condition|messagebox|confirm|alert|toast|info|warning|success|error|refresh|copy|focus|printdialog|super|bulkcall|back|init|final|cancelled|next|restart|setup|initcontext|urlparameter|urlparametername|wfaction|warningsenabled|translatable|lobby|external|home|toplevel|for|with|into|clone|this|original|selection|isNew)\\b"
+        },
+        {
+          "name": "keyword.other.modifier.client.marble",
+          "match": "\\b(activestage|advancedview|allday|alldaylabel|autorestart|availableitemslabel|basedate|boxcolor|boximage|boxtitle|boxvalue|centerlabel|collapsed|columnexclude|columnvisible|compactmode|completed|connections|copyoncruddefault|count|crosshairs|customdaterange|date|defaultemphasis|defaultfilter|defaults|defaultsearchfields|defaulttoprevious|details|display|displayvalue|dynamic|emphasis|enableordering|end|enddate|enumerationtrue|exclude|falselabel|fetchsize|fieldhint|fieldorder|anchor|followedby|fieldranking|filter|filterexclude|filterlabel|freeinput|fullscreen|groupby|grouping|header|height|hidekey|icon|iconset|initialfocus|initialview|keeponrestart|legends|lovswitch|maxrating|multiselect|navicontexts|node|rootnode|oncopy|onmove|optional|orientation|pinnedsearchfields|preselect|preserveprecision|preview|ranking|regexp|requiredsearchfields|resource|searchable|selecteditemslabel|showasaction|showlabel|showonlydate|skipattribute|slotsize|sortable|source|start|startdate|staticlabel|style|summary|summaryfield|text|tile|timemarker|total|truelabel|type|uniteditable|unitexportlabel|unitlookup|unitrequired|unitselector|unitvisible|url|valid|validatecommand|valuelabel|view|visible|visibility|weeknumbers|weekstart|workdayend|workdaystart|zoomlevels)\\b"
+        },
+        {
+          "name": "keyword.other.modifier.client.marble",
+          "match": "\\b(crudactions|new|edit|delete|create|paste|idletimer|selectionchanged|swipeactions|swipeaction|rightswipe|leftswipe|cardclick|drag|hashcontent|duration|colorpalette|colorvalue|columns|chartsettings|argument|argumentselector|valueselector|split|colorsplit|constantline|pattern|topn|markers|seriestype|x|y|xaxis|yaxis|expression|image|object|uri|latitude|longitude|polyline|startlocation|endlocation|pinstyle|clustercommand|shape|move|resize|snaptime|timerange|currenttime|starttime|endtime|datagrid|ganttchartitem|ganttchartitemstyle|ganttchartrow|ganttchartschedule|ganttcharttimemarker|ganttcolumn|ganttfield|ganttdependency|dependencytype|fromitem|toitem|scheduleid|schedulestart|scheduleend|kanbancolumn|daysinfo|reports|attendance|progressarea|cardindication|indication|statuses|status|controlling|wageleft|jobleft|weeklength|minuteincremenets|serverusesminutes|editduration|createreport|createattendance|showwageattendance|showdailystatus|showinfoattendance|showweeklyprogress|showweeknumber|onfileselect|onfiledelete|remoteassistance|aisettings|disclaimer|indicateai|copilotprompt|prompttext|smartinputs|smart)\\b"
         }
       ]
     },
@@ -169,11 +193,11 @@
         },
         {
           "name": "constant.language.category.marble",
-          "match": "\\b(Users|Hidden|System)\\b"
+          "match": "\\b(Users|Hidden|System|Integration|ExternalB2B|NativeMobile)\\b"
         },
         {
           "name": "constant.language.crud.marble",
-          "match": "\\b(Create|Read|Update|Delete)\\b"
+          "match": "\\b(Create|Read|Update|Delete|StateChange)\\b"
         },
         {
           "name": "constant.language.size.marble",
@@ -181,7 +205,7 @@
         },
         {
           "name": "constant.language.mode.marble",
-          "match": "\\b(SingleCellEdit|MultiRowEdit|SelectedRecords|Global|search|Nested|OnFinish|OnLeaveFocus)\\b"
+          "match": "\\b(SingleCellEdit|MultiRowEdit|SelectedRecords|Global|search|Nested|OnFinish|OnLeaveFocus|SingleRowEdit|SingleRecord|Standalone|OnLostFocus|Buffer|Unbound)\\b"
         }
       ]
     },
@@ -190,7 +214,7 @@
       "patterns": [
         {
           "name": "storage.type.projection.marble",
-          "match": "\\b(Text|Number|Boolean|Date|Timestamp|LargeText|Binary|Enumeration)\\b"
+          "match": "\\b(Text|Number|Boolean|Date|Timestamp|Binary|Enumeration|LongText|Stream|Lookup|Structure)\\b"
         },
         {
           "name": "storage.type.base-entity.marble",

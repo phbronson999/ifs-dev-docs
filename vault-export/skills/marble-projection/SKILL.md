@@ -209,7 +209,7 @@ attribute <Name> <Type> {
 | `Date` | `DATE` (date only) | No time component. |
 | `Timestamp` | `DATE` (with time) | Entity `TIMESTAMP` attributes are generated as Oracle `DATE` columns (25.1.16). |
 | `Enumeration(<Name>)` | `VARCHAR2` | Maps to an `enumeration` definition. |
-| `LargeText` | `CLOB` | Long text fields. |
+| `LongText` | `CLOB` | Long text fields. |
 | `Binary` | `BLOB` | Binary data. |
 
 ---
