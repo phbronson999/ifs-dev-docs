@@ -38,3 +38,10 @@ footer > p:first-child {
     }
   }
 }
+
+// A callout's content is a grid (callouts.scss), and a grid column is at least as wide as
+// its widest content, so a long code line widened the column past the callout, which then
+// clipped it. Keep the column to the callout's width so the code block scrolls instead.
+.callout > .callout-content {
+  grid-template-columns: minmax(0, 1fr);
+}
