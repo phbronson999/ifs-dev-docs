@@ -45,7 +45,9 @@ jobs:
         run: npx quartz build
 
       - name: Use Common Patterns.html as the homepage
-        run: cp "Common Patterns.html" public/index.html
+        run: |
+          node scripts/build-home-nav.mjs
+          cp "Common Patterns.html" public/index.html
 
       # The "Download as Obsidian vault" button links to this
       - name: Build Obsidian vault download

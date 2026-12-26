@@ -234,6 +234,22 @@ $crumbBarHeight: 4rem;
   .marble-nav-section.base .marble-nav-link.active {
     color: #ffa657;
   }
+  .marble-nav-section.other .marble-nav-link:hover,
+  .marble-nav-section.other .marble-nav-link.active {
+    color: #e3b341;
+  }
+  .marble-nav-section.analytics .marble-nav-link:hover,
+  .marble-nav-section.analytics .marble-nav-link.active {
+    color: #39c5cf;
+  }
+  .marble-nav-section.deploy .marble-nav-link:hover,
+  .marble-nav-section.deploy .marble-nav-link.active {
+    color: #f778ba;
+  }
+  .marble-nav-section.lce .marble-nav-link:hover,
+  .marble-nav-section.lce .marble-nav-link.active {
+    color: #ff7b72;
+  }
 
   .marble-nav-link-standalone {
     display: flex;

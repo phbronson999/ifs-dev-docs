@@ -4,6 +4,7 @@
 import { promises as fs } from "node:fs"
 import path from "node:path"
 import matter from "gray-matter"
+import { checkNav, loadNav } from "./nav.mjs"
 
 const repoRoot = process.cwd()
 const configPath = path.join(repoRoot, "sync.config.json")
@@ -137,6 +138,16 @@ async function main() {
     if (list.length === 0) continue
     console.log(`\n${label}:`)
     for (const f of list) console.log(`  ${f}`)
+  }
+
+  const { unlisted, broken } = await checkNav(await loadNav())
+  if (unlisted.length) {
+    console.warn(`\nWARNING: ${unlisted.length} synced page(s) have no sidebar entry. Add them to plugins/marble-sidebar/src/nav.json:`)
+    for (const f of unlisted) console.warn(`  ${f}`)
+  }
+  if (broken.length) {
+    console.warn(`\nWARNING: ${broken.length} sidebar link(s) in nav.json have no page:`)
+    for (const s of broken) console.warn(`  ${s}`)
   }
 
   console.log(
