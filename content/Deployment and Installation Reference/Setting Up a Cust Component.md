@@ -21,7 +21,7 @@ related:
 Changes to an IFS component go in `-Cust` files inside that component's folder. Work that doesn't belong to one IFS component, such as new entities, utilities, projections and clients of your own, can go in a component of your own with `Type=Cust`. Setting one up takes three pieces: the component folder, its `deploy.ini`, and an entry in the solution set. `EXAMPLE` stands in for your component.
 
 > [!note] Checked against IFS Cloud 25R1
-> Based on a working Cust component in a 25R1 (25.1.16) customization workspace and IFS's [[Solution Set details (25R1)|Solution Set details]] page. IFS doesn't document these steps as one procedure, and details may differ in other releases.
+> Based on a working Cust component in a 25R1 (25.1.16) customization workspace and IFS's [Solution Set details](https://docs.ifs.com/techdocs/25r1/070_remote_deploy/030_patching_system/100_solution_set/) page. IFS doesn't document these steps as one procedure, and details may differ in other releases.
 
 ---
 
@@ -84,7 +84,7 @@ customComponents:
   example: true
 ```
 
-A component set to `false` is inactive (see [[Solution Set details (25R1)|Solution Set details]]). IFS says adding or modifying a solution set must be done as a delivery.
+A component set to `false` is inactive (see [Solution Set details](https://docs.ifs.com/techdocs/25r1/070_remote_deploy/030_patching_system/100_solution_set/)). IFS says adding or modifying a solution set must be done as a delivery.
 
 Commit the component folder and its `deploy.ini` together with the solution set change. In one project, a sanity build ordered after the component was added to `solutionset.yaml`, but before its `deploy.ini` existed, failed during database generation.
 
