@@ -28,6 +28,11 @@ aliases:
   - server expression
   - named condition
   - condition.Name
+  - flag condition
+  - isNew
+  - isDirty
+  - isValid
+  - isNull
   - command clone
 related:
   - '[[Action]]'
@@ -279,6 +284,45 @@ enabled = [(
 | `= null` | Is null check |
 | `!= null` | Is not null |
 
+### Flag Conditions
+
+A ==flag condition== is a built-in boolean that checks the state of the current record rather than an attribute's value. Use it on its own or combined with other conditions in any `[...]` expression. IFS's Developer Studio reference (FlagConditionAtom) lists `true`, `false`, `isNew`, `isDirty`, `isNull`, `isValid` and `isGranted(<Identifier>)`.
+
+| Flag | True when | Core uses | Typical use |
+|------|-----------|-----------|-------------|
+| `true` / `false` | Always / never | — | `editable = [false]` |
+| `isNew` | The record is new and hasn't been saved yet | about 1,470 | `editable = [isNew]` on key fields (about 900 uses are in `editable`), `if`, `visible` |
+| `isDirty` | The record has unsaved changes | about 160 | `enabled = [not isDirty]` on a command that should run only after a save; `if [isDirty]` |
+| `isValid` | The record passes the client's checks, such as its required fields being filled | 10 | `enabled = [isValid]` on a dialog's OK command |
+| `isNull` | There is no current record | 2 | Allow **New** only while the page has no record |
+| `isGranted(<Identifier>)` | Not confirmed | 0 | Not used in core or the workspace |
+
+Counts are from IFS Cloud 25.1.16 core clients and fragments.
+
+```marble
+-- Key field that can only be set before the first save:
+field LotBatchNo {
+   editable = [isNew];
+}
+
+-- Command available only when the record is valid and has no unsaved changes:
+command CalculateCommand for ExampleRecord {
+   enabled = [isValid and not isDirty];
+}
+
+-- Page that holds at most one record:
+page Form using ExampleBasisSet {
+   crudactions {
+      new {
+         enabled = [isNull];
+      }
+   }
+}
+```
+
+- Core more often checks for a new record with `ETag = null` (about 1,770 uses).
+- `isDirty` checks the current record. To check a whole list for unsaved edits, use `component.<ListName>.IsDirty` (see [[#Context References in Expressions]]).
+
 ### Named Conditions
 
 A `condition` gives a boolean expression a name, so it can be reused across properties and commands. Declare it at the top level of a client, or in a fragment's client section, and reference it as `condition.<Name>`:
@@ -458,7 +502,7 @@ set HeaderLoginLabel = "Employee: ${EmployeeName} " {
 ## Additional Execute Statements
 
 ```marble
-refresh;                                -- reload current page data from server
+refresh;                                -- reload the page's own record (not lists bound with using <Function>(...))
 
 printdialog VarHULabelReportResultKeys;  -- open print dialog for report result keys
 
@@ -466,6 +510,51 @@ copy VarFilterInfo into this;           -- copy all matching fields from a struc
 
 focus ShopFloorWorkbenchHeadGroup.BarcodeId;  -- set keyboard focus to a specific field
 ```
+
+### `refresh using` — Refresh Function-Bound Lists
+
+A list bound to a function (`list ExampleValueList using GetExampleValues(ExampleId);`) is fetched again when an action or save touches an LU in the function's `ludependencies` (see [[LU Dependencies]]). `refresh;` doesn't re-run it. When no action runs, for example an `idletimer` command that polls data that changes outside IFS, use the pattern from core `fndbas/model/fndbas/ClientRefresh.fragment`:
+
+1. The function declares `ludependencies` on an entity.
+2. The projection includes `ClientRefresh` and declares a function that returns `List<Structure(RefreshStructure)>`. Its `.plsvc` implementation returns rows with `entity` set to that entity.
+3. The command runs `refresh using` on it. The client then refreshes everything that depends on the entity, the same as after an action that lists it.
+
+```marble
+-- Projection
+include fragment ClientRefresh;
+
+function GetExampleValues List<Structure(CExampleValueStructure)> {
+   parameter ExampleId Text;
+   ludependencies = CExampleLine;
+}
+
+function GetExampleRefresh List<Structure(RefreshStructure)>;
+```
+
+```sql
+-- .plsvc
+FUNCTION Get_Example_Refresh___ RETURN Refresh_Structure_Arr
+IS
+   rec_ Refresh_Structure_Rec;
+   arr_ Refresh_Structure_Arr := Refresh_Structure_Arr();
+BEGIN
+   rec_.entity := 'CExampleLine';
+   arr_.extend;
+   arr_(arr_.last) := rec_;
+   RETURN arr_;
+END Get_Example_Refresh___;
+```
+
+```marble
+-- Client
+command RefreshValuesCmd for CExampleLine {
+   execute {
+      refresh using GetExampleRefresh();
+   }
+}
+```
+
+`RefreshStructure` also has `Criteria` (a keyref that identifies one record) and `Refresh` (the name of an array to refresh). Core uses this pattern in its dispatch console and planning boards, for example `refresh using GetChangedDatasources(...)` (16 uses). Checked on 25R1 (25.1.16).
 
 ---
 
@@ -533,14 +622,6 @@ enabled = [component.global.ActiveDownClockingExists];
 
 -- Set the idle timer:
 set component.Form.Idletimer = VarIdleTime;
-```
-
-### `isNew` — New Row Check
-
-```marble
-field LotBatchNo {
-   editable = [isNew];     -- editable only while the row is new (not yet saved)
-}
 ```
 
 ### `count(*, condition)` — Count Matching Rows

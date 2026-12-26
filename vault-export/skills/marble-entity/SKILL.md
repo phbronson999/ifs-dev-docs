@@ -19,7 +19,7 @@ The vault note [[Entity (Base Server)]] explains what each construct *means*, in
 2. In the `-Cust.entity`, add an `<ATTRIBUTE>` inside `<ATTRIBUTES>` (create the block if missing). List **only new items**: never repeat Core attributes.
 3. Prefix the new attribute's name (see [[Customization Naming]]), e.g. `CDeliveryNote`.
 4. Generate the entity and read the output: the new column must appear in `<Entity>-Base.storage` (table), `<Entity>-Base.views` (view and `COLUMN` comment), and `<Entity>.api` (record types, `Get_<Attr>`). See [[#Verify]].
-5. Add the column to the database with a `.cdb` script: Cust components don't deploy the generated `.cre`, so without a `.cdb` the column never reaches the table. See the `marble-views-storage` skill.
+5. Add the column to the database with a `.cdb` script: the generated `.cre` runs only when a component is first installed, so on a database that already has the component the column reaches the table only through a `.cdb`. See the `marble-views-storage` skill.
 6. To show it in Aurena: add the attribute to the projection's `@Override entity` (`marble-projection` skill) and to the client (`marble-client` skill).
 
 ### 2. Create a New Cust Entity
@@ -42,6 +42,41 @@ A derived attribute with `DB_SQL_IMPLEMENTATION` in its code generation properti
 ### 5. Create a Lookup
 
 A lookup is an **entity**, not an enumeration: an entity whose entity-level code generation property `DB_IMPLEMENTATION` is `lookup`. Attributes using it have `DATATYPE` `LOOKUP` and `ENUMERATION_NAME` = the lookup entity's name. See [[Lookup (Base Server)]] and [[#Lookup Entity]].
+
+### 6. Generate a Key from a Sequence
+
+1. Entity: the key attribute is `NUMBER` with `IS_PRIMARY_KEY` 1, `IS_MANDATORY` 0, `IS_SERVER_GENERATED` 1 (the user can't give it) and `IS_UPDATE_ALLOWED` 0: flags `K----` (see [[#Flags ↔ XML]]).
+2. `-Cust.storage`: `SEQUENCE C_EXAMPLE_THING_SEQ IS INCREMENT BY 1 START WITH 1;` (`marble-views-storage` skill).
+3. `-Cust.plsql`: a private function reads the next value, and an `@Override` of `Insert___` sets the key before `super` (`marble-plsql` skill):
+
+   ```sql
+   FUNCTION Get_Next_Thing_Id___ RETURN NUMBER
+   IS
+      temp_ NUMBER;
+      CURSOR get_next_id IS
+         SELECT c_example_thing_seq.nextval
+         FROM dual;
+   BEGIN
+      OPEN get_next_id;
+      FETCH get_next_id INTO temp_;
+      CLOSE get_next_id;
+      RETURN temp_;
+   END Get_Next_Thing_Id___;
+
+   @Override
+   PROCEDURE Insert___ (
+      objid_      OUT    VARCHAR2,
+      objversion_ OUT    VARCHAR2,
+      newrec_     IN OUT c_example_thing_tab%ROWTYPE,
+      attr_       IN OUT VARCHAR2 )
+   IS
+   BEGIN
+      newrec_.thing_id := Get_Next_Thing_Id___;
+      super(objid_, objversion_, newrec_, attr_);
+   END Insert___;
+   ```
+
+4. Generate: the `.cre` gets a SEQUENCE DEFINITIONS block (`Database_SYS.Create_Sequence(sequence_name_, 'INCREMENT BY 1 START WITH 1', TRUE);`). Copy it into the `.cdb` with the table.
 
 ---
 
@@ -181,7 +216,7 @@ Example: a new optional text attribute, and a derived name brought in through a 
 
 ### `ATTRIBUTE` element order
 
-Every attribute has all twelve of these, in this order, then the type-specific elements:
+After the optional code generation properties (row 0), every attribute has rows 1-12, in this order, then the type-specific elements:
 
 | # | Element | Value |
 |---|---------|-------|
@@ -189,7 +224,7 @@ Every attribute has all twelve of these, in this order, then the type-specific e
 | 1 | `NAME` | PascalCase |
 | 2 | `IS_PRIMARY_KEY` | 1 for a key |
 | 3 | `IS_PARENT_KEY` | 1 for a key that comes from a parent association |
-| 4 | `IS_PUBLIC` | 1 = `public`, 0 = `private` (no public `Get_<Attr>` function is generated) |
+| 4 | `IS_PUBLIC` | 1 = `public`, 0 = `private` (no public `Get_<Attr>` function is generated). Key attributes always use 0 and are public anyway; with 1, the key is added to `Public_Rec` twice and the package won't compile |
 | 5 | `IS_MANDATORY` | |
 | 6 | `IS_SERVER_GENERATED` | 1 = the user can't give it on insert |
 | 7 | `IS_UPDATE_ALLOWED` | |
@@ -198,7 +233,7 @@ Every attribute has all twelve of these, in this order, then the type-specific e
 | 10 | `IS_QUERYABLE` | Always 1 (every Core attribute) |
 | 11 | `IS_DERIVED` | 1 = not stored; the value comes from a `USE_DEFINITION` or `DB_SQL_IMPLEMENTATION` |
 | 12 | `DATATYPE` | See below |
-| 13+ | `LENGTH`, `PRECISION`, `FORMAT`, `ENUMERATION_NAME`, `BOOLEAN_TRUE_VALUE`, `BOOLEAN_FALSE_VALUE` | Type-specific, in this order |
+| 13+ | `LENGTH`, `SCALE`, `PRECISION`, `ENUMERATION_NAME`, `ENUMERATION_SUBSET`, `FORMAT`, `BOOLEAN_TRUE_VALUE`, `BOOLEAN_FALSE_VALUE` | Type-specific, in this order. In Core, `FORMAT` always comes after the other type-specific elements |
 
 ### Flags ↔ XML
 
@@ -225,9 +260,11 @@ So: `K`/`P` = `IS_PRIMARY_KEY`/`IS_PARENT_KEY` (a parent key has both 1), `M` = 
 | `NUMBER` | `NUMBER`, `NUMBER(n)` | optional `<PRECISION>`; `<FORMAT>DECIMAL</FORMAT>`, `IFSCURRENCY`, `PERCENTAGE` |
 | `DATE`, `TIMESTAMP`, `TIME` | same | none |
 | `ENUMERATION` | `ENUMERATION(X)` | `<ENUMERATION_NAME>X</ENUMERATION_NAME>`. Generates `<attr>` (client value) and `<attr>_db` columns |
-| `LOOKUP` | `LOOKUP(X)` | `<ENUMERATION_NAME>X</ENUMERATION_NAME>` (X is a lookup **entity**) |
+| `LOOKUP` | `LOOKUP(X)` | `<ENUMERATION_NAME>X</ENUMERATION_NAME>` (X is a lookup **entity**). Also generates `<attr>` (client value) and `<attr>_db` columns |
 | `BOOLEAN` | `BOOLEAN` | `<BOOLEAN_TRUE_VALUE>`, `<BOOLEAN_FALSE_VALUE>` (both, e.g. `Yes`/`No`) |
 | `INTEGER`, `LONG_TEXT`, `BINARY`, `ALPHA`, `IDENTITY` | same | `ALPHA` takes `LENGTH` |
+
+A list of values (text syntax `/LIST`, e.g. `ENUMERATION(X)/LIST`) is stored as `<FORMAT>LIST</FORMAT>` after `ENUMERATION_NAME`. Core uses it only on `ENUMERATION` and `LOOKUP` attributes. Give the attribute a `DB_TABLE_COLUMN_DECLARE_TYPE` wide enough for the whole list: without it the column is generated as `VARCHAR2(20)`. All 25 lookup lists in 25.1.16 Core use `VARCHAR2(4000)`.
 
 `STRING`, `VARCHAR2`, and `CLOB` are **not** valid `DATATYPE` values. For yes/no values Core uses `ENUMERATION` with `FndBoolean` (or `GenYesNo`) more often than `BOOLEAN`.
 
@@ -304,7 +341,7 @@ The `USE_DEFINITION` that provides the key must have **no** `COLUMN_ALIAS` (see 
          <NAME>ThingNo</NAME>
          <IS_PRIMARY_KEY>1</IS_PRIMARY_KEY>
          <IS_PARENT_KEY>0</IS_PARENT_KEY>
-         <IS_PUBLIC>1</IS_PUBLIC>
+         <IS_PUBLIC>0</IS_PUBLIC>
          <IS_MANDATORY>1</IS_MANDATORY>
          <IS_SERVER_GENERATED>0</IS_SERVER_GENERATED>
          <IS_UPDATE_ALLOWED>0</IS_UPDATE_ALLOWED>
@@ -425,7 +462,8 @@ The generator adds `ROWVERSION`, `ROWKEY`, `OBJID`, `OBJVERSION` and `OBJKEY` it
 - `{start}` with `INITIAL_STATE` is the text syntax's `startstate`.
 - `TRANSITION` children, in order: `EVENT`, `CONDITION`, `DO_ACTION` (comma-separated), `TO_STATE`.
 - The `DIAGRAMS` block holds only the diagram layout. A hand-written entity can keep the minimal `DIAGRAM` (name + type) with no nodes or edges, as almost all Cust entities do.
-- Superstates, end states and exit actions aren't shown here: read a real Core entity with them (e.g. search Core `.entity` files for `<STATE_TYPE>`) before writing one.
+- An end state is a `STATE` with `STATE_TYPE` `FINAL_STATE`. Like any state it can have `ENTRY_ACTIONS` and `TRANSITIONS` (in 25.1.16 Core, 46 of 181 end states have entry actions and 12 have transitions).
+- Superstates and exit actions aren't shown here: read a real Core entity with them (e.g. search Core `.entity` files for `<STATE_TYPE>`) before writing one.
 - The generator writes `Finite_State_Machine___` and the event procedures; `CONDITION` and `DO_ACTION` names become methods you implement in the `.plsql`.
 
 ---
@@ -447,7 +485,7 @@ YYMMDD  SIGN    Added CDeliveryNote.
    </COMMENTS>
 ```
 
-Between `DIAGRAMS` and `NAME`. `SECTION` is `top`, `attributes` or `associations`; `POSITION` is the line within that section.
+Between `DIAGRAMS` and `NAME`. `SECTION` is `top`, `attributes` or `associations`; `POSITION` is the line within that section. New history lines go at the **top** of the block, right under the header lines, so the newest entry is first (Cust files consistently do this; Core mixes both orders). Same-date entries are newest first too, and a continuation line stays with its entry.
 
 ---
 
@@ -469,7 +507,8 @@ Without it, save the file in Developer Studio and check the same generated files
 - **Elements out of order.** Element order is fixed at every level (top level, `ATTRIBUTE`, `ASSOCIATION`, `TRANSITION`).
 - **Single-nested code generation properties.** They're always double-nested.
 - **Repeating Core attributes in a `-Cust.entity`.** List only what you add.
-- **Forgetting the `.cdb`.** The entity changes the generated table definition, but Cust components don't deploy the `.cre`: new tables and columns reach the database only through a `.cdb` script.
+- **Forgetting the `.cdb`.** The entity changes the generated table definition, but the `.cre` runs only when a component is first installed: on databases that already have the component, new tables and columns arrive only through a `.cdb` script.
 - **A derived attribute without its source.** Each `IS_DERIVED` 1 attribute needs a `USE_DEFINITION` or a `DB_SQL_IMPLEMENTATION`.
 - **Unprefixed names on Core entities.** A later IFS release can add an attribute with the same name. See [[Customization Naming]].
 - **Optional components.** Referencing an entity, enumeration or lookup from a component that may not be installed needs `DYNAMIC_COMPONENT_REFERENCE` on the association or attribute.
+- **Comparing an enumeration or lookup in SQL.** In the view, `<attr>` is the decoded client value (`X_API.Decode(col)`) and `<attr>_db` is the stored value. A `fetch`, a `query`'s SQL, or PL/SQL that compares with a database value such as `'START'` must use `<attr>_db`; comparing `<attr>` matches nothing.

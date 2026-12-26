@@ -31,7 +31,7 @@ A server-side operation that modifies data or triggers a process. Declared in th
 A child collection declared on a projection entity. Enables a parent entity to carry a set of child records (e.g., an Order entity with an array of Order Lines). The array is what makes `list Child(ArrayName) bind Parent` work in the client. See [[References and Arrays]].
 
 **Assistant** `[Client]`
-A multi-step wizard screen. Each step is a named block with its own group and optional list. The user progresses through steps linearly. Used for complex data entry that is too long or context-dependent for a single form. Backed by a [[Virtual Entity]] in the projection. See [[Assistant]].
+A multi-step wizard screen. Each step is a named block with its own group and optional list. The user progresses through steps linearly. Used for complex data entry that is too long or context-dependent for a single form. Backed by a [[Virtual|Virtual Entity]] in the projection. See [[Assistant]].
 
 **Attribute** `[Projection]`
 A single named data field on an entity. Equivalent to a column in a SQL table. Every `field` and `lov` in the client maps back to an attribute (or a reference) on the entity in the projection. Attributes have a type, and optionally `editable`, `insertable`, `updatable`, `required`, and `label` modifiers. See [[Attribute Modifiers]].
@@ -127,6 +127,9 @@ A declaration inside a list or group that renders one attribute as a column or f
 
 **Fieldranking** `[Client]`
 A comma-separated list of attributes on a list or card that declares their priority for display when screen space is limited. Lower-ranked attributes hide first on narrow viewports. Equivalent to a priority queue for column visibility. See [[Card and Sheet]] and [[List]].
+
+**Flag Condition** `[Client]`
+A built-in boolean that checks the state of the current record in a client expression: `isNew` (not saved yet), `isDirty` (unsaved changes), `isValid`, `isNull` (no record), plus `true` and `false`. Used in `editable`, `enabled`, `visible` and `if [...]`. See [[Commands and Expressions#Flag Conditions]].
 
 **Fragment** `[Cross-cutting]`
 A `.fragment` file containing both a `CLIENT FRAGMENTS` section and a `PROJECTION FRAGMENTS` section. The primary reuse mechanism in Marble. Selector fragments (for LOV dropdowns) are the most common type. Included in both the `.client` and `.projection` using `include fragment <Name>;`. See [[Fragment]].
@@ -232,7 +235,7 @@ An overlay sub-panel attached to a card that appears conditionally based on a `v
 A control that renders a workflow state as a colored bubble. Uses `emphasis` with [[Emphasis and Colors|state color constants]] to color by state value. More prominent than a badge — typically placed in the page header group to give immediate status context. See [[Display Controls]].
 
 **Structure** `[Projection]`
-An inline data shape used in fragments. Unlike a [[Virtual Entity]], a structure has no CRUD operations and no individual record lifecycle — it is a pure data carrier. Used to pass parameter sets to dialogs and assistants. See [[Structure]].
+An inline data shape used in fragments. Unlike a [[Virtual|Virtual Entity]], a structure has no CRUD operations and no individual record lifecycle — it is a pure data carrier. Used to pass parameter sets to dialogs and assistants. See [[Structure]].
 
 ---
 

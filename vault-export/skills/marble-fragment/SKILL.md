@@ -8,9 +8,9 @@ description: Write and edit IFS Marble fragment files (.fragment). Use when crea
 A `.fragment` file is the primary code-reuse unit in Marble. It contains two sections that the framework routes automatically when the fragment is included:
 
 - **CLIENT FRAGMENTS** → merged into the `.client` that includes this fragment
-- **PROJECTION FRAGMENTS** → merged into the `.projection` paired with that client
+- **PROJECTION FRAGMENTS** → merged into the `.projection` that includes this fragment
 
-One `include fragment <Name>;` in a `.client` file imports both sections automatically.
+Add the same `include fragment <Name>;` to both the `.client` and its `.projection`. The client's include doesn't bring the PROJECTION FRAGMENTS section into the projection.
 
 ---
 
@@ -27,12 +27,12 @@ A dialog fragment bundles the dialog UI, the data structure it operates on, and 
 
 ### 2. Create an LOV Selector Fragment
 
-A selector fragment exposes a query or entity as a LOV data source. It has no CLIENT FRAGMENTS section — just PROJECTION FRAGMENTS with the entity/query.
+A selector fragment exposes a query (occasionally an entity) as a LOV data source, together with the selector and card the LOV uses.
 
 1. Write the header (fragment, component, layer)
-2. Skip CLIENT FRAGMENTS entirely (or include the section header with a comment)
-3. In PROJECTION FRAGMENTS: declare `query <Name> { from = ...; keys = ...; attribute ... }` 
-4. Name the fragment `<Entity>Selector.fragment` by convention
+2. In CLIENT FRAGMENTS: `@Overtake` the generated `selector Reference<Query>Selector` to set its items, and usually add a `card` for the LOV preview
+3. In PROJECTION FRAGMENTS: declare `query <Query> { from = ...; lu = ...; keys = ...; attribute ... }`, with `lovcolumn = [true]` on the attributes the LOV shows
+4. Name the fragment `<Query>Selector.fragment` by convention
 
 ### 3. Add a Parameter to a Dialog
 
@@ -174,7 +174,7 @@ action <ActionName> {
 |---------|----------|-------------|
 | `fragment` | Yes | Names the fragment. Must match the filename without `.fragment`. |
 | `component` | Yes | IFS component code. |
-| `layer` | Yes | `Core` for IFS base code; `Cust` for customer customizations. Cust fragments use `Ti` prefix and `-Cust` suffix. |
+| `layer` | Yes | `Core` for IFS base code; `Cust` for customer customizations. Cust files end in `-Cust`; new ones get a prefix such as `C` (see [[Customization Naming]]). |
 | `description` | No | Human-readable description shown in Developer Studio. |
 
 ---
@@ -325,58 +325,76 @@ action <ActionName> {
 
 ## LOV Selector Fragment Pattern
 
-A selector fragment is the simplest fragment — it only has a PROJECTION FRAGMENTS section containing a query or entity that other projections reference for LOV lookups:
+A selector fragment holds a query (occasionally an entity) that other projections reference for LOV lookups. Core writes almost all of them (about 2,300 in 25.1.16) with both sections: the query in PROJECTION FRAGMENTS, and in CLIENT FRAGMENTS an `@Overtake` of the generated `Reference<Query>Selector`, usually with a card:
 
 ```marble
 fragment UserAllowedSiteLovSelector;
-component FNDBAS;
+component MPCCOM;
 layer Core;
+
+----------------------------- CLIENT FRAGMENTS ------------------------------
+
+@Overtake Core
+selector ReferenceUserAllowedSiteLovSelector for UserAllowedSiteLov {
+   static Contract;
+   static ContractDesc;
+}
+
+card UserAllowedSiteLovCard for UserAllowedSiteLov {
+   label = "";
+   fieldranking Contract;
+   field Contract;
+   field ContractDesc;
+}
 
 --------------------------- PROJECTION FRAGMENTS ----------------------------
 
 query UserAllowedSiteLov {
-   from = "user_allowed_site_pub";
+   from = "user_allowed_site_lov";
+   lu = CompanySite;
    keys = Contract;
    attribute Contract Text {
-      fetch = "contract";
+      label = "Site";
+      format = uppercase;
+      lovcolumn = [true];
    }
    attribute ContractDesc Text {
-      fetch = "contract_desc";
+      label = "Site Description";
+      lovcolumn = [true];
    }
 }
 ```
 
 To use this selector in a client:
-1. Add `include fragment UserAllowedSiteLovSelector;` to the client header
+1. Add `include fragment UserAllowedSiteLovSelector;` to the client header and the projection header
 2. In the group: `lov ContractRef with ReferenceUserAllowedSiteLovSelector { ... }`
-3. In the entity: `reference ContractRef(Contract) to UserAllowedSiteLov(Contract);`
+3. In the projection entity: `reference ContractRef(Contract) to UserAllowedSiteLov(Contract);`
 
-The naming convention for the `with Reference<X>Selector` selector name is: strip the fragment name's "Selector" suffix, prepend "Reference". So `UserAllowedSiteLovSelector` fragment → `ReferenceUserAllowedSiteLovSelector` in the `with` clause.
+The selector name in the `with` clause is `Reference<Query>Selector`, after the reference target: query `UserAllowedSiteLov` → `ReferenceUserAllowedSiteLovSelector`.
 
 ---
 
 ## How Includes Wire Both Sections
 
 ```marble
-MyDialog.client
-  include fragment AddIndirectClockingDialog;
+AddIndirectClockingDialog.fragment
        │
        ├─ CLIENT FRAGMENTS → merged into MyDialog.client
-       │     dialog, group, commands
+       │     dialog, group, commands         (include fragment AddIndirectClockingDialog;)
        │
        └─ PROJECTION FRAGMENTS → merged into MyDialogHandling.projection
-             structure, functions, action
+             structure, functions, action    (include fragment AddIndirectClockingDialog;)
 
-MyDialog.client
-  include fragment UserAllowedSiteLovSelector;
+UserAllowedSiteLovSelector.fragment
        │
-       ├─ CLIENT FRAGMENTS → (empty for selector fragments)
+       ├─ CLIENT FRAGMENTS → merged into MyDialog.client
+       │     selector, card                  (include fragment UserAllowedSiteLovSelector;)
        │
        └─ PROJECTION FRAGMENTS → merged into MyDialogHandling.projection
-             query UserAllowedSiteLov
+             query UserAllowedSiteLov        (include fragment UserAllowedSiteLovSelector;)
 ```
 
-**Key rule**: `include fragment` in the `.client` file handles both sides. Do **not** add a separate `include fragment` in the `.projection` file unless the projection is used independently of any client.
+**Key rule**: put the `include fragment` line in both the `.client` and the `.projection`. Each file takes only its own section.
 
 ---
 
@@ -397,7 +415,7 @@ These two dividers are mandatory — the Marble compiler uses them to identify w
 |----------|-----------|---------|
 | Dialog fragment | `<DialogName>Dialog.fragment` | `AddIndirectClockingDialog.fragment` |
 | LOV selector fragment | `<EntityName>Selector.fragment` | `UserAllowedSiteLovSelector.fragment` |
-| Cust fragment | `Ti<Feature>-Cust.fragment` | `TiTracebackConnections-Cust.fragment` |
+| Cust fragment | `<Prefix><Feature>-Cust.fragment` | `CExampleConnections-Cust.fragment` |
 | Structure name | `<DialogName>Structure` | `AddIndirectClockingStructure` |
 | `with` clause selector | `Reference<EntityName>Selector` | `ReferenceUserAllowedSiteLovSelector` |
 | Action name | PascalCase verb phrase | `AddIndirectClocking` |
@@ -408,8 +426,9 @@ These two dividers are mandatory — the Marble compiler uses them to identify w
 ## Pitfalls
 
 - **The section dividers are not cosmetic** — `CLIENT FRAGMENTS` and `PROJECTION FRAGMENTS` are parse markers. The exact text must match; the compiler uses them to route constructs. Don't rename them.
-- **`include fragment` in client = both sides** — you never need to add the same `include fragment` in both the client and projection. Doing so causes duplicate symbol errors at build.
+- **A fragment isn't deployed on its own** — its code is deployed with each projection and client that includes it. Deploying a fragment from Developer Studio deploys all of them. In a deploy list, name the projections and clients, not the fragment (checked on 25R1).
 - **`input(...)` parameter order matters** — the parameters listed in `input(P1, P2, ...)` must exactly match the arguments passed when opening the dialog with `dialog <Name>(P1, P2, ...)` in a command.
 - **Functions called in `validate command` must be in PROJECTION FRAGMENTS** — if the function is missing from the fragment (or from an included fragment), the build fails silently at runtime.
 - **`set` on `editable = [false]` attributes requires `insertable = [true]`** in the structure. Without it, `set` in an `InitCommand` is silently ignored.
-- **LOV `with Reference<X>Selector` must have a corresponding `include fragment <X>Selector;`** in the client header — even if the selector is used inside a fragment group. The fragment's client code assumes the projection has the selector entity in scope.
+- **LOV `with Reference<X>Selector` needs `include fragment <X>Selector;` only when `<X>` (the reference target query or entity) is defined in that selector fragment** — then include it in the client and projection headers, even if the LOV is inside a fragment group. Otherwise the generated `Reference<X>Selector` already exists: the including client's `-Base.client` defines one for every reference target in the projection.
+- **Don't declare a new `<Entity>Selector` or `Reference<Entity>Selector`** — the including client's generated `-Base.client` already defines both (the first for each entity and query in the projection, the second for each reference target), so a new one with either name fails to build. `@Override` the generated selector to add or change items, or `@Overtake` it to replace it, as core does. A second, different selector on the same entity needs another name, such as `<Entity><Purpose>Selector`.

@@ -390,9 +390,9 @@ setup InitPage {
 }
 ```
 
-### `warningsenabled` for Actions
+### `warningsenabled`
 
-At the top of the `.client` file, list actions that should show a support warnings dialog before executing:
+At the top of the `.client` file, core lists actions and entities, usually the ones that set `supportwarnings = [true]` in the projection so they can return info and warning messages. What it changes in the client hasn't been confirmed. See [[Action#Returning Info and Warning Messages]].
 
 ```marble
 warningsenabled = FinishExecute, StartClockings, CheckEmployeeBeforeStartOp;

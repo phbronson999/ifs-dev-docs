@@ -99,6 +99,8 @@ The `.svc` is where your `.plsvc` code ends up, next to the Core code and with t
 
 The `.cpi` and `ClientMetaData.json` hold the client after everything is combined: Core, your Cust `@Override` changes, and every included fragment, including fragments included by other fragments. Use them to check what a page, group or assistant looks like after your overrides. See [[Assistant#Customizing a Core Assistant|Customizing a Core Assistant]].
 
+A `.fragment` has no generated files of its own and isn't deployed on its own. Its code is deployed with each projection and client that includes it, and deploying a fragment from Developer Studio deploys all of them (checked on 25R1).
+
 ### Reports
 
 | Generated file | What it is | Kind |

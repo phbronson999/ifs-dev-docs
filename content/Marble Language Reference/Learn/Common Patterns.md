@@ -75,40 +75,58 @@ group LeaveRequestGroup for LeaveRequest {
 
 ### 2. Dependent LOV (Filter by Parent Field)
 
-**Problem:** The options in one LOV should be filtered by the value selected in another field — e.g., "Job" should only show jobs available at the selected "Site."
+**Problem:** The options in one LOV should be filtered by the value selected in another field. For example, a record has a `Site` and a `JobId`, every job belongs to one site, and the job LOV should show only the jobs at the selected site.
+
+The filtering comes from the **reference key**. The job reference is keyed on both fields, so the job LOV lists only jobs whose `Site` matches the record's `Site`.
+
+**Projection:**
 
 ```marble
-group ClockingGroup for ClockingStructure {
-   -- Step 1: the parent LOV — user picks Site first
-   lov ContractRef with ReferenceUserAllowedSiteLovSelector {
-      size = Medium;
-      description = ContractRef.ContractDesc;
-   }
+-- The LOV target: one row per job, keyed on Site and JobId
+query ExampleJob {
+   from = "example_job";
+   keys = Site, JobId;
+   attribute Site Text;
+   attribute JobId Text;
+   attribute Description Text;
+}
 
-   -- Step 2: the dependent LOV — grayed out until Site is selected
-   lov IndirectJobIdRef with ReferenceActiveIndirectJobSelector {
-      size = Large;
-      description = IndirectJobIdRef.Description;
-      editable = [Contract != null];    -- locked until parent has a value
-   }
+structure ExampleClockingStructure {
+   attribute Site Text;
+   attribute JobId Text;
 
-   -- The selector fragment for IndirectJob must filter by Contract:
-   -- (in ReferenceActiveIndirectJobSelector inside the fragment)
-   -- selector ReferenceActiveIndirectJobSelector for ActiveIndirectJobSet {
-   --    static IndirectJobId;
-   --    static Description;
-   --    static Contract;     <-- exposed so the LOV can filter by it
-   -- }
+   reference SiteRef(Site) to ExampleSite(Site);
+   -- Keyed on both fields: this is what limits the job LOV to the record's Site
+   reference JobIdRef(Site, JobId) to ExampleJob(Site, JobId);
 }
 ```
 
-The filtering itself happens in the projection's selector fragment — the entityset for `ActiveIndirectJob` should have a `where` clause or the selector should pass the contract as a filter parameter.
+**Client:**
 
-**Why it works:** `editable = [Contract != null]` prevents selection before the dependency is satisfied. The underlying selector fragment filters the available options using the current `Contract` value from the record context.
+```marble
+-- Selectors usually come from an included selector fragment; this one is declared here to show it has no filter
+selector ReferenceExampleJobSelector for ExampleJob {
+   static JobId;
+   static Description;
+}
 
-**Common mistake:** Setting `editable` on the dependent LOV but forgetting to filter the selector's entityset — the user can only pick when the parent is filled, but they see all options instead of just the valid ones.
+group ExampleClockingGroup for ExampleClockingStructure {
+   lov SiteRef with ReferenceExampleSiteSelector;
 
-> [!related] [[Fields and LOV]], [[Fragment]], [[Selector and Search Context]]
+   lov JobIdRef with ReferenceExampleJobSelector {
+      description = JobIdRef.Description;
+      editable = [Site != null];
+   }
+}
+```
+
+**Why it works:** `reference JobIdRef(Site, JobId) to ExampleJob(Site, JobId)` maps the record's `Site` to the target's `Site`, so the LOV for `JobIdRef` shows only the jobs at that site. Nothing else is needed: the query has no `where`, and the selector's `static` fields only control which columns the dropdown shows. Core uses this for its indirect job LOV (`reference IndirectJobIdRef(Contract, IndirectJobId) to ActiveIndirectJob(Contract, IndirectJobId)`; in IFS core the site attribute is called `Contract`).
+
+`editable = [Site != null]` locks the job field until a site is chosen, so the user always picks the site first. Core does the same in its indirect job dialog.
+
+**When the filter isn't a key of the target:** pass the value to a function with `lov ... using <Function>(<Attr>)` (see [[Advanced Controls#`using` — Filtered LOV]]). For a fixed filter that doesn't depend on the record, use `where` on the reference (see [[References and Arrays]]).
+
+> [!related] [[Fields and LOV]], [[References and Arrays]], [[Fragment]]
 
 ---
 
@@ -785,7 +803,7 @@ list EmployeeList for Employee {
 
 **Why it works:** `computedfield` calculates in the browser from attribute values already loaded for the page. It never hits the database. This makes it cheap for display-only formatting and combinations — but it means the value can't be used in server-side filters, is not exported unless the field is visible, and doesn't update unless the page reloads.
 
-> [!related] [[Display Controls#Computed Field]], [[Property Index#V|`value`]]
+> [!related] [[Display Controls#`computedfield`]], [[Property Index#V|`value`]]
 
 ---
 

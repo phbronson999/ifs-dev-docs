@@ -57,11 +57,11 @@ By default you implement an action in the projection's [[PLSVC File|.plsvc]], as
 |---------|----------|-------------|
 | `action` | Yes | Declares the action. Name is PascalCase. |
 | `initialcheck` | No | The access check run before the action. Declared on most actions in core: `none` (no check), `implementation` (a check you write yourself in the `.plsvc`), or a named check with parameters, e.g. `UserAllowedSite(Contract)`, `UserAllowedCompany(Company)`, `BatchBalanceNodeInitialCheck(BalanceId, NodeId)`. Functions can declare it too. |
-| `ludependencies` | No | Comma-separated list of LUs whose client cache should be invalidated after this action completes. The client will re-fetch data for these LUs. |
-| `supportwarnings` | No | `[true]` enables the framework's "soft error" / warning dialog pattern. The action can issue warnings (non-fatal messages) that the user can acknowledge and continue through. |
+| `ludependencies` | No | Comma-separated list of LUs whose client cache should be invalidated after this action completes. The client will re-fetch data for these LUs. See [[LU Dependencies]]. |
+| `supportwarnings` | No | `[true]` adds an `info$_ OUT VARCHAR2` parameter to the action's `.plsvc` method, which the action uses to return info and warning messages to the client. See [[#Returning Info and Warning Messages]]. |
 | `parameter` | No | A named input parameter. Type can be `Text`, `Number`, `Boolean`, `Date`, `Timestamp`, `Enumeration(<Name>)`, `Structure(<Name>)`, or `List<...>`. |
 | `<ReturnType>` | No | If the action returns a value, put the type between the name and the `{`, e.g. `action InsertBalance Number { ... }` or `action GetDetails Structure(DetailsStructure) { ... }`. |
-| `implementation` | No | Where the action is implemented if not in the `.plsvc`: `"Java"` (about 200 core actions), or `"Utility"` in a fragment that belongs to a utility (see [[Utility (Base Server)]]). |
+| `implementation` | No | Where the action is implemented if not in the `.plsvc`: `"Java"` (about 200 core actions; see [[Java Implementation]]), or `"Utility"` in a fragment that belongs to a utility (see [[Utility (Base Server)]]). |
 
 ---
 
@@ -84,7 +84,7 @@ action ConnectSupplyToBalance {
    parameter OrderType Enumeration(BatchBalanceOrderType);
    -- Invalidate these LUs in the client after the action completes
    ludependencies = BatchBalance, BatchBalanceNode, BatchBalanceDemandAvailable, ConnectToSupplyStructure;
-   -- Allow the action to return warnings the user can accept or cancel
+   -- Adds an info$_ parameter for returning info and warning messages
    supportwarnings = [true];
 }
 
@@ -187,6 +187,66 @@ command Ok for AdjustOperationSplitVirtual {
 
 ---
 
+## State Machine Events
+
+The events in an entity's state machine (`Release`, `Approve`, `Cancel`, ...) are exposed as bound actions on the projection entity automatically. They aren't declared in the projection and have nothing to implement in the `.plsvc`. A client command calls one on the current record with `call Release();`, or on each selected record with `bulkcall Release();` in a `bulkexecute`. IFS core does this throughout: the `ConfigurationCombinationTable` client runs `call Approve();` with no `Approve` action in its projection, its fragments, or its `.plsvc`.
+
+If the projection entity limits `crud`, include `StateChange` (or `Update`). With `crud = Read;` client generation fails with `State transition action 'X' is not available due to the entity 'Y' not being defined with the CRUD option 'Update' or 'StateChange'.` A read-only entity whose state users change uses `crud = Read, StateChange;`.
+
+```marble
+-- Projection:
+@Override
+entity ExampleOrder {
+   crud = Read, StateChange;
+}
+
+-- Client:
+command ReleaseCommand for ExampleOrder {
+   label = "Release";
+   mode = SelectedRecords;
+   enabled = [Objstate = "Planned"];
+   bulkexecute {
+      bulkcall Release();
+   }
+}
+```
+
+Checked against IFS Cloud 25R1 (25.1.16).
+
+---
+
+## Returning Info and Warning Messages
+
+With `supportwarnings = [true]`, the generated code passes one more parameter to the action's `.plsvc` method: `info$_ OUT VARCHAR2`, after the action's own parameters. The method has to declare it, even if it doesn't use it. Whatever the method puts in `info$_` goes back to the client with the result. Checked against IFS Cloud 25.1.16.
+
+Core fills `info$_` in one of two ways:
+
+- **Pass it to an entity method that returns messages**, such as `Example_Order_API.Modify__(info$_, objid_, objversion_, attr_, 'DO')`. `New__` and `Modify__` return their messages in that first parameter.
+- **Add messages and collect them**: call `Client_SYS.Add_Info` or `Client_SYS.Add_Warning`, then `info$_ := Client_SYS.Get_All_Info();` (about 640 core uses).
+
+```plsql
+PROCEDURE Close_Order___ (
+   key_   IN Example_Order_Key,
+   info$_ OUT VARCHAR2 )
+IS
+   open_lines_ NUMBER;
+BEGIN
+   Example_Order_API.Close(open_lines_, key_.order_no);
+   IF (open_lines_ > 0) THEN
+      Client_SYS.Add_Warning(lu_name_, 'LINESOPEN: :P1 lines could not be closed. The other lines were closed.', open_lines_);
+      info$_ := Client_SYS.Get_All_Info();
+   END IF;
+END Close_Order___;
+```
+
+- **The messages come back after the action has run.** A warning doesn't let the user cancel the action; core warnings describe what happened ("... The remaining Work Tasks were set to Finished.").
+- **Without it, the action has no way to return messages.** Core history comments add `supportwarnings` "to get an info message".
+- **Functions don't support it.** No core function sets it, and one core comment explains that an action was used instead of a function for this reason.
+- **Entities use it too.** About 1,700 core entities set `supportwarnings = [true]` (about 1,640 actions do).
+- **Core clients usually list the same actions and entities in `warningsenabled`** at the top of the `.client`. What that changes in the client hasn't been confirmed.
+
+---
+
 ## Action vs. Function
 
 | Aspect | Action | Function |
@@ -204,9 +264,6 @@ command Ok for AdjustOperationSplitVirtual {
 
 > [!tip] Always Declare `ludependencies` for Multi-Entity Actions
 > If your action writes to more than one LU and both are displayed on screen, list all affected LUs. The client uses this list to know which data panels to refresh. Missing one causes stale data to linger on screen after the action completes.
-
-> [!tip] Use `supportwarnings = [true]` for "Soft Stop" Scenarios
-> When an action might encounter a questionable but non-fatal condition (e.g., "Qty exceeds stock — are you sure?"), use `supportwarnings = [true]`. The PL/SQL can then call `Client_SYS.Add_Warning` and the framework shows a dialog the user can proceed through.
 
 > [!warning] Choose the `initialcheck` Deliberately
 > An action can be called directly through OData by anyone with access to the projection, not just from your client command. Declare a check that matches what the action touches: a named check such as `UserAllowedSite(Contract)` for site data, `implementation` to write your own in the `.plsvc`, or `none` only when no check is needed.

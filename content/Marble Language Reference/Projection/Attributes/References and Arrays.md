@@ -27,6 +27,8 @@ Two constructs link projection entities together:
 
 Both are declared inside entity, query, virtual, or structure blocks.
 
+A projection entity exposes its entity's attributes automatically, but not its references. Every reference the projection uses has to be declared in it, including references that already exist on the base server entity. In a Cust layer, that means an `@Override entity` with a `reference` line.
+
 ---
 
 ## Reference
@@ -245,7 +247,7 @@ field CostBucketRef.CostBucketType {
 > `ContractRef`, `InventoryPartRef`, `WorkCenterNoRef`. This makes it immediately clear which attribute the reference backs. (The selector is named after the target, not the reference: `Reference<TargetEntity>Selector`.)
 
 > [!tip] Multi-Key References Are Common in IFS
-> IFS entities almost always use compound keys (e.g., Contract + PartNo). Your references must include **all** FK components in the same order as the target entity's key declaration. Missing a key causes LOV filtering to fail silently.
+> IFS entities almost always use compound keys (e.g., Contract + PartNo). Your references must include **all** FK components. The two key lists pair up by position, so list them in the same order on both sides of `to`; they don't have to follow the order of the target's `keys`. Missing a key causes LOV filtering to fail silently.
 
 > [!warning] The Selector Fragment Must Be Included
 > A `reference` declaration alone doesn't give you a working LOV. You also need:

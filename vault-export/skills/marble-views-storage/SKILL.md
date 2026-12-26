@@ -16,17 +16,21 @@ These are plain text files, not XML. Most of what they'd hold is **generated fro
 | Index, sequence | `-Cust.storage` |
 | Default data, registering a background job | `.ins` |
 
+Every file starts with a `Date  Sign  History` block. New history lines go at the **top** of the block, right under the header lines, so the newest entry is first (Cust files consistently do this; Core mixes both orders). Same-date entries are newest first too, and a continuation line stays with its entry.
+
 Checked against IFS Cloud 25R1 (25.1.16) with the 25R1-GA code generator.
 
 ---
 
 ## `.cdb`: Database Change Scripts
 
-Cust components don't deploy the generated `.cre` files, so every new Cust table, and every column added to a Core table, needs a `.cdb` script ([[Build a Complete Feature]] walks through it).
+The generated `.cre` runs only when a component is installed for the first time, and a fresh install skips `.cdb` files. Databases that already have the component get new tables and columns only through `.cdb` scripts, so every new Cust table, and every column added to a Core table, needs one ([[Build a Complete Feature]] walks through it).
 
 1. Generate the entity. Its `.cre` (in `build/gen/db/<comp>/database/<comp>/`, or `read_generated` with the `ifs-dev` MCP server) has the exact SQL.
-2. Create the `.cdb` with Developer Studio's **New → Database scripts → Database Change Script...** on the component, named `<MMDDYY>_<Description>_<Component>.cdb`. Scripts run in file-name order. Cust `.cdb` files aren't listed in `deploy.ini`.
+2. Create the `.cdb` with Developer Studio's **New → Database scripts → Database Change Script...** on the component, named `<MMDDYY>_<Description>_<Component>.cdb`. Cust `.cdb` files aren't listed in `deploy.ini`.
 3. Copy the needed blocks from the `.cre`: for a new entity, all of it; for a new column, just that column's `Set_Table_Column` line, as below.
+
+A feature keeps **one** `.cdb` for its whole life. When an entity in the feature gains columns, or a new entity joins it, add to the feature's existing `.cdb` rather than creating a new dated file: new tables go at the end, new columns go into that table's own `Create_Or_Replace_Table` block, and the history gets a new line. `Create_Or_Replace_Table` only adds missing columns, so the grown file can be deployed again; only a change to an existing column needs special care.
 
 Adding a column to a Core table:
 
@@ -179,6 +183,26 @@ SEQUENCE C_EXAMPLE_THING_SEQ IS INCREMENT BY 1 START WITH 1;
 ## `.ins`
 
 Default data and registrations, run on deployment. For example, registering a background job with `Batch_SYS.Register_Batch_Schedule_Method(...)`. Developer Studio creates one next to each new `.cdb`.
+
+A build (build place, the management server) runs the `.ins` automatically. A Developer Studio deploy doesn't: deploy the `.ins` by hand.
+
+### Seed rows: plain `INSERT`s, not the component's own APIs
+
+When the tables are new, a deployment runs the files in this order: `.cdb`, enumerations, entities, **`.ins`**, `.api`, `.apy`, `.svc`, `.cpi`. The `.ins` runs **before** the component's packages are created, so a call such as `C_Example_Type_API.New__(...)` or `C_Example_Type_API.Exists(...)` fails during a build. Whether an API call works depends on the API: framework packages (`Batch_SYS`, `Message_SYS`) and packages of components deployed earlier already exist. Core moves `.ins` files that need objects created later into the `[PostInstallationData]` section of its `deploy.ini`; Cust `.ins` files aren't listed in `deploy.ini`, so they run in the normal order.
+
+Insert seed rows straight into the `_TAB` table. For a lookup:
+
+```sql
+-- [CExampleType]
+INSERT INTO C_EXAMPLE_TYPE_TAB (EXAMPLE_TYPE, CLIENT_VALUE, ROWVERSION, SEQ_NO, ROWSTATE)
+SELECT 'FIRST',  'First',  1, 10, 'Active' FROM DUAL UNION ALL
+SELECT 'SECOND', 'Second', 1, 20, 'Active' FROM DUAL
+;
+```
+
+- `ROWKEY` comes from its column default (`sys_guid()` in the `.cdb`). A lookup's `ROWVERSION` is a number (start at 1); `ROWSTATE` is the validity state.
+- An unguarded `INSERT` fails with a duplicate key where the rows already exist, for example when the file is run again by hand. If a file must be rerunnable, add `WHERE NOT EXISTS (SELECT 1 FROM C_EXAMPLE_TYPE_TAB WHERE EXAMPLE_TYPE = '...')` to each `SELECT`; otherwise follow the team's convention.
+- Seed only values the code depends on. Test or site data belongs in scripts outside the component.
 
 ---
 

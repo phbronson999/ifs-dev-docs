@@ -112,12 +112,12 @@ Valid inside `PageContent`, `TabContent`, or `ObjectConnectionDefinition` — i.
 | `singleton <Ref>;` | Bare reference — places/reuses a singleton that was already introduced elsewhere in the file (either a Form A full declaration, or a first `(DetailRef)` use as below). |
 | `singleton <Ref>(<DetailRef>);` | **The form used by almost every real singleton.** `<DetailRef>` is an array/reference attribute that supplies the singleton's one row — e.g. `singleton FunctionalObjectGeneralSingleton(EquipmentFunctionalArray);`. The array is typically one the projection guarantees returns 0-or-1 rows for the current context. |
 | `singleton <Ref>(<DetailRef>) bind <SourceRef>;` | Combines an array source *and* re-anchors the singleton relative to another already-placed component (commonly another singleton) instead of the page's primary record. |
-| `singleton <Ref> bind <SourceRef>;` | `bind` alone, no array — re-anchors context without a separate array attribute. |
+| `singleton <Ref> bind <SourceRef>;` | Parses and generates, but the page fails when it loads: "Expected either [bindname] or [property] in binding." A singleton loads its own row, so a bound singleton needs the `(<DetailRef>)` array. Core never uses this form. |
 | `singleton <Ref> alias <Alias>;` | Gives the placed singleton an alternate local name, letting the same underlying singleton be placed more than once under different identities without a naming collision. |
 | `singleton <Ref> url=...;` | Sources the singleton's record from a URL instead of an array or bind. |
 
 > [!important] `group`, `list`, and `singleton` Share the Same Reference Grammar
-> The `(<DetailRef>) [bind <SourceRef>]` / `bind <SourceRef>` / `url=...` placement pattern is *identical* across `singleton`, [[List]], and [[Group]] references (confirmed against Marble's `SingletonReference`/`ListReference`/`GroupReference` rules — same shape, same keywords). If you already know how a bound `group` or `list` works, a bound `singleton` behaves the same way. The only thing genuinely singleton-specific is the optional `alias`.
+> The `(<DetailRef>) [bind <SourceRef>]` / `bind <SourceRef>` / `url=...` placement pattern is *identical* across `singleton`, [[List]], and [[Group]] references (confirmed against Marble's `SingletonReference`/`ListReference`/`GroupReference` rules — same shape, same keywords). The grammar is shared, but a bound singleton needs the array: `singleton <Ref>(<DetailRef>) bind <SourceRef>;`. To show the source's own record, the array can go from the entity to itself on its full key (`array SelfArray(KeyId) to SameEntity(KeyId);`), which returns that one row.
 
 ---
 
@@ -233,7 +233,7 @@ Confirmed via Marble's `DirectParents` for `SingletonReference`:
 ## Patterns & Tips
 
 > [!tip] Use Singletons to Avoid Navigating Away for "One More Record"
-> The chained-singleton pattern (`singleton A; singleton B bind A;`) is how IFS shows several logically-related single records together on one tab without forcing the user through detail-page navigation for each one — e.g. an object's general info, its type designation, and its technical specification reference, all visible side by side.
+> The chained-singleton pattern (`singleton A; singleton B(BArray) bind A;`) is how IFS shows several logically-related single records together on one tab without forcing the user through detail-page navigation for each one — e.g. an object's general info, its type designation, and its technical specification reference, all visible side by side.
 
 > [!tip] Reused Component Names Are Scoped by Their Binding, Not Their Name
 > The same `group`/`list` name can legitimately appear twice in one tab, `bind`-ed to two different singletons. Don't assume a duplicate name is a copy-paste mistake — check what each instance is bound to before "fixing" it.

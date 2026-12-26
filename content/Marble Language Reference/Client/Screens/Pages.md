@@ -90,7 +90,7 @@ page Overview {
 }
 ```
 
-This is uncommon but valid. In 25R1 core, about 2% of pages (127 of roughly 7,000) have no `using`. They're used for pages that show several unrelated lists, a dashboard-style selector and singleton fed by functions, a calendar, or a plugin.
+This is uncommon but valid. In 25R1 core, about 2% of pages (127 of roughly 7,000) have no `using`. They're used for pages that show several unrelated lists, a dashboard-style selector and singleton fed by functions, a calendar, or a [[Plugin|plugin]].
 
 ---
 
@@ -111,23 +111,23 @@ navigator {
 
 ## Example — Page with a Master-Detail Nested List
 
-> [!example] Source: `config/model/config/TiTraceback-Cust.client` (workspace — design pattern)
+> [!example] Generalized from a Cust client in the workspace (design pattern). `C` is the customization prefix (see [[Customization Naming]]).
 
 ```marble
--- Pattern: master list + bound child lists for traceback tree display
-page TiTracebackOverviewPage using TiInspBridgeConnSet {
-   list TiInspectionBridgeListExt;
+-- Pattern: master list + bound child lists for a multi-level tree display
+page COrderOverviewPage using COrderSet {
+   list COrderList;
 
-   -- Bind: this list shows rows from StitchToFinBridgeArray for the selected inspection row
-   list TiStitchToFinList(StitchToFinBridgeArray) bind TiInspectionBridgeListExt {
+   -- Bind: this list shows rows from OrderLineArray for the selected order row
+   list COrderLineList(OrderLineArray) bind COrderList {
       display = Nested;   -- renders inside each parent row (expandable)
    }
 
-   -- Further nesting: card rows for the selected stitch row
-   list TiCardToStitchBridgeList(CardToStitchArray) bind TiStitchToFinList {
+   -- Further nesting: shipment and invoice rows for the selected order line
+   list CShipmentLineList(ShipmentLineArray) bind COrderLineList {
       display = Nested;
    }
-   list TiWarpToStitchBridgeList(WarpToStitchArray) bind TiStitchToFinList {
+   list CInvoiceLineList(InvoiceLineArray) bind COrderLineList {
       display = Nested;
    }
 }

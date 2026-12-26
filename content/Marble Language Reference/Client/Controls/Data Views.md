@@ -633,6 +633,8 @@ imageviewer ProductViewer for PersonInfo {
 
 `fullscreencommand` — "Command being available when in fullscreen mode": `fullscreencommand Download;`
 
+An image viewer shows media for the page's own record and can't be bound. Core places it as `imageviewer ExampleViewer;` or `imageviewer ExampleViewer using MediaLibraryResultSet(luname, keyref);` (or `DocReferenceObjectResultSet...`), never with `bind`. In IFS Cloud 25R1 (25.1.16), `imageviewer ExampleViewer bind ExampleSelector;` fails at runtime with "Expected either [bindname] or [property] in binding.", and `imageviewer ExampleViewer(ExampleArray) bind ExampleSelector;` fails with "Detail bindings must be handled manually".
+
 ### `jsonviewer`
 
 "Static control for displaying any JSON data." Formats the returned JSON to make it easier to read.
@@ -688,7 +690,7 @@ detailsview DetailsViewName using Plants {
 
 ## `objectconnection`
 
-"Definition of an objectconnection attachment." A named panel linking the current record to related objects elsewhere in the system — selectors, groups, singletons, lists, plugins, image viewers, or XD viewers — plus commands.
+"Definition of an objectconnection attachment." A named panel linking the current record to related objects elsewhere in the system — selectors, groups, singletons, lists, [[Plugin|plugins]], image viewers, or XD viewers — plus commands.
 
 > [!abstract] Syntax
 > ```marble

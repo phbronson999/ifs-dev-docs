@@ -35,13 +35,16 @@ These are the methods Cust code overrides most (counted in a real 25R1 Cust work
 
 ### 2. Add a New Method
 
-Put it in the matching section (below), prefix its name ([[Customization Naming]]), and pick the suffix by who may call it:
+Prefix its name ([[Customization Naming]]), pick the suffix, and put it in the template section (below) that matches the suffix, as Core does:
 
-| Suffix | Visibility | Example |
+| Suffix | Section | Example |
 |---|---|---|
-| `___` | Private: only inside the package | `C_Calc_Weight___` |
-| `__` | Protected: inside the component | `C_Recalculate__` |
-| none | Public: anyone, through `<Name>_API` | `C_Get_Total_Weight` |
+| `___` | LU SPECIFIC IMPLEMENTATION METHODS: declared only in the package body, so only the package itself can call it | `C_Calc_Weight___` |
+| `__` | LU SPECIFIC PRIVATE METHODS | `C_Recalculate__` |
+| `_` | LU SPECIFIC PROTECTED METHODS | `C_Refresh_Lines_` |
+| none | LU SPECIFIC PUBLIC METHODS: anyone can call it through `<Name>_API` | `C_Get_Total_Weight` |
+
+A `___` function is declared only in the package body, so SQL can't call it, not even inside its own package (`PLS-00231: function ... may not be used in SQL`, found only when the package compiles on deploy). Assign the result to a variable first: `enc_ := C_Encrypt___(value_);`, then use `enc_` in the statement.
 
 ### 3. Implement a Projection Action or Function (`.plsvc`)
 
@@ -90,9 +93,10 @@ layer Cust;
 -------------------- LU CUST NEW METHODS -------------------------------------
 ```
 
-- Overrides of `___` methods (`Check_Insert___`, `Insert___`) go under LU SPECIFIC IMPLEMENTATION METHODS; new methods under the section for their visibility. The build doesn't enforce sections, but keep them for readers and tools that search for the marker lines.
+- Overrides of `___` methods (`Check_Insert___`, `Insert___`) go under LU SPECIFIC IMPLEMENTATION METHODS; new methods under the section for their suffix. The build doesn't enforce sections, but keep them for readers and tools that search for the marker lines.
+- Developer Studio's template adds the last marker, `LU <LAYER> NEW METHODS`, to every file outside the Core layer. Real Cust files almost always leave it empty: new methods go in the section for their suffix.
 - `layer Cust;` is required.
-- Add a history line on every change.
+- Add a history line on every change. New history lines go at the **top** of the block, right under the header lines, so the newest entry is first (Cust files consistently do this; Core mixes both orders). Same-date entries are newest first too, and a continuation line stays with its entry.
 - A `.plsvc` has the same header with `--  Logical unit: <Projection>`, then `layer Cust;`, then the methods, with no section markers.
 
 ---
@@ -164,7 +168,24 @@ Client_SYS.Set_Item_Value('STATUS_DB', 'OPEN', attr_);   -- enumeration columns:
 
 **Background jobs:** `Transaction_SYS.Deferred_Call(...)`.
 
-**Transactions:** don't `COMMIT` in business logic. If you must, `@ApproveTransactionStatement(<date>,<sign>)` goes on the line before it.
+**Notifying a user in Aurena:** call `Fnd_Stream_API.Create_New_Notification(from_user_, to_user_, notes_, web_url_, header_, message_, reference_, notify_app_)`, which writes a stream item of type `NOTIFICATION` (pass `NULL` for `notify_app_` unless you also want a mobile push). Items written with `Fnd_Stream_API.New_Stream_Item` and stream type `Fnd_Stream_Type_API.DB_GENERAL` don't show in Aurena's notification panel.
+
+**Transactions:** don't `COMMIT` in business logic. Every transaction statement (`COMMIT`, `ROLLBACK`, `SAVEPOINT x`, `ROLLBACK TO x`) needs `@ApproveTransactionStatement(<YYYY-MM-DD>,<sign>)` on the line directly before it, or `validate` and the build reject it with `Transactional statement. Needs to be approved with the @ApproveTransactionStatement annotation.` A savepoint per row lets a loop roll back one failed row and carry on:
+
+```sql
+FOR rec_ IN get_rows LOOP
+   BEGIN
+      @ApproveTransactionStatement(2026-01-15,SIGN)
+      SAVEPOINT c_process_row;
+      C_Process_Row___(rec_);
+   EXCEPTION
+      WHEN OTHERS THEN
+         @ApproveTransactionStatement(2026-01-15,SIGN)
+         ROLLBACK TO c_process_row;
+         C_Log_Error___(rec_, SQLERRM);   -- record the error on the row, then continue
+   END;
+END LOOP;
+```
 
 ---
 

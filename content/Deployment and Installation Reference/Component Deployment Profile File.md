@@ -19,13 +19,13 @@ related:
 The sections defining installation dependencies between components are merged into the resulting installation profile file `install.ini`, which drives the actual multi-component install/upgrade run.
 
 > [!info] Official Reference
-> [IFS TechDocs — Component Deployment Profile File](https://docs.ifs.com/techdocs/24r1/060_development/027_base_server_dev/007_concepts/150_deploy_ini/)
+> [IFS TechDocs — Component Deployment Profile File](https://docs.ifs.com/techdocs/25r1/060_development/027_base_server_dev/007_concepts/150_deploy_ini/)
 
 > [!info] Applies to every component type, not just Base Server
-> `deploy.ini` exists once per component regardless of [ComponentType](#componenttype) — `Base`, `ExtendedApplication`, `Framework`, `Product`, `Trans`, or `External`. This is why it lives in its own [[README|Deployment and Installation Reference]] section rather than under [[Base Server Reference/README|Base Server Reference]].
+> `deploy.ini` exists once per component regardless of [ComponentType](#componenttype) — `Base`, `Cust`, `ExtendedApplication`, `Framework`, `Product`, `Trans`, or `External`. This is why it lives in its own [[README|Deployment and Installation Reference]] section rather than under [[Base Server Reference/README|Base Server Reference]].
 
 > [!info] Verified against a real, full-scale checkout
-> This note was cross-checked against all **239** real `deploy.ini` files in a local IFS Cloud core checkout (`IFSCloud_localUse\Buildplace\checkout\<component>\deploy.ini`), not just the official doc and one example file. That survey confirmed the sections below, surfaced one section the official reference doesn't document ([`[ObsoleteFilesRemove]`](#obsoletefilesremove)), and found several rare/one-off sections — see [Sections Observed in Practice but Not in the Official Reference](#sections-observed-in-practice-but-not-in-the-official-reference).
+> This note was cross-checked against all **286** real `deploy.ini` files in the IFS Cloud 25R1 (25.1.16) core checkout (`<component>\deploy.ini`), not just the official doc and one example file. That survey confirmed the sections below, surfaced one section the official reference doesn't document ([`[ObsoleteFilesRemove]`](#obsoletefilesremove)), and found several rare/one-off sections — see [Sections Observed in Practice but Not in the Official Reference](#sections-observed-in-practice-but-not-in-the-official-reference).
 
 ---
 
@@ -79,7 +79,7 @@ Description=Shop Order
 
 ## `[ComponentType]`
 
-Declares which of the six component types this is.
+Declares the component's type.
 
 ```ini
 [ComponentType]
@@ -89,6 +89,7 @@ Type=Base
 | Type | Description |
 |---|---|
 | `Base` | Base components |
+| `Cust` | Customization components: a component of your own in the Cust layer. Not in the official reference's list. |
 | `ExtendedApplication` | Components running in Extended Server, e.g. BizAPIs |
 | `External` | Components not deployed via framework tools |
 | `Framework` | Extended Server components |
@@ -97,6 +98,8 @@ Type=Base
 
 > [!info] `Trans` components skip name validation
 > Language files in a component with `Type=Trans` have special handling in IFS Configuration Builder — the check of component name in language files is ignored.
+
+`Type=Cust` is what a customization component's `deploy.ini` uses (seen in a 25R1 customization workspace). See [[Setting Up a Cust Component]].
 
 ## `[Connections]`
 
@@ -129,7 +132,8 @@ x.y.z=x1y1z1.upg
 **Rules:**
 
 - Versions must be listed in chronological order — the last entry is always the current version.
-- Every version-to-next-version step must have an upgrade entry, even if it's a no-op (empty value). Because of this, `[<component>Upgrade]` always has exactly one fewer entry than `[<component>Versions]` — there's no upgrade step *away from* the current (last) version.
+- Every version-to-next-version step must have an upgrade entry, even if it's a no-op (empty value). There's no upgrade step *away from* the current (last) version.
+- The section can be missing: 23 components in 25.1.16 core have no `[<component>Upgrade]` section, some of them with more than one version, and a customization component's `deploy.ini` may have none either.
 
 ## `[<component>PreUpgrade]`
 
@@ -199,17 +203,18 @@ Wildcards `?` and `*` are supported. Entry names just need to be unique.
 ## `[ObsoleteFilesRemove]`
 
 > [!warning] Not in the official IFS reference
-> This section doesn't appear anywhere in the official `deploy.ini` documentation, but it's real and reasonably common — present in **40 of the 239** components surveyed in a local core checkout (more common than `[PostInstallationObject]` at 28, `[PreComponent]` at 14, or `[IgnoreDeployFiles]` at 9).
+> This section doesn't appear anywhere in the official `deploy.ini` documentation, but it's real and reasonably common — present in **40 of the 286** components in the 25.1.16 core checkout (more common than `[PostInstallationObject]` at 28, `[PreComponent]` at 12, or `[IgnoreDeployFiles]` at 10).
 
 Lists files to be **actively removed/deleted** from a target install — as opposed to `[IgnoreDeployFiles]`, which only excludes files from the merge step but doesn't delete anything. Used to clean up artifacts (e.g. renamed/replaced Lobby elements and datasources) left behind by an older version. Entries use full relative paths, not bare filenames:
 
 ```ini
 [ObsoleteFilesRemove]
 File1=\server\lobby\datasources\TE Last 5 Active Users - 78f98f5f-3739-4965-8330-73aac72ed38a.datasource.xml
-File2=\server\lobby\elements\TE License Consumption - e15b31ce-b513-4b20-a780-a81fd4341a77.element.xml
+...
+File7=\server\lobby\elements\TE License Consumption - e15b31ce-b513-4b20-a780-a81fd4341a77.element.xml
 ```
 
-(Real excerpt from `fndadm/deploy.ini`, which had the largest `[ObsoleteFilesRemove]` list surveyed, at 12 entries — all removing orphaned Lobby elements/datasources.)
+(Real excerpt from `fndadm/deploy.ini`, which has the largest `[ObsoleteFilesRemove]` list in 25.1.16 core, at 12 entries — all removing orphaned Lobby elements/datasources.)
 
 ## `[PreComponent]`
 
@@ -261,7 +266,7 @@ Marking a component `Final` blocks customization of any model inside it, blocks 
 
 ## Sections Observed in Practice but Not in the Official Reference
 
-Beyond `[ObsoleteFilesRemove]` (documented [above](#obsoletefilesremove)), a full survey of 239 real `deploy.ini` files turned up a handful of rare or one-off sections worth knowing about if you spot them during the update — none of these are part of the documented grammar, and most look like legacy or accidental artifacts rather than something to intentionally author:
+Beyond `[ObsoleteFilesRemove]` (documented [above](#obsoletefilesremove)), a full survey of the 286 `deploy.ini` files in 25.1.16 core turned up a handful of rare or one-off sections worth knowing about if you spot them during the update — none of these are part of the documented grammar, and most look like legacy or accidental artifacts rather than something to intentionally author:
 
 | Section | Seen in | What it looks like |
 |---|---|---|
@@ -271,13 +276,13 @@ Beyond `[ObsoleteFilesRemove]` (documented [above](#obsoletefilesremove)), a ful
 | `[CapMergeFileLast]` (singular "File") | 1 component (`pmrp`) | A misspelling of `[CapMergeFilesLast]`. Since section names are matched literally, this is very likely a silent no-op in that component's `deploy.ini` — worth flagging if you ever touch `pmrp`. |
 | `[<ComponentName>InstallDialog]` (e.g. `[TimcloInstallDialog]`) | 1 component (`timclo`) | Empty, component-specific custom section — not a general pattern seen elsewhere. |
 
-Also notable: `[<component>Defines]` **is** documented in the official reference, but it was not found in any of the 239 real `deploy.ini` files surveyed — treat it as rare-to-nonexistent in current core code rather than a commonly-used section.
+Also notable: `[<component>Defines]` **is** documented in the official reference, but it was not found in any of the 286 `deploy.ini` files in 25.1.16 core — treat it as rare-to-nonexistent in current core code rather than a commonly-used section.
 
 ---
 
 ## Real Example
 
-Trimmed excerpts from a real production `deploy.ini` for the `SHPORD` (Shop Order) component, found at `ifs-marble-language-reference/ifs-example/shpord/deploy.ini` in this checkout:
+Trimmed excerpts from the `deploy.ini` of the `SHPORD` (Shop Order) component, `shpord/deploy.ini` in the 25.1.16 core checkout:
 
 ```ini
 [Component]
@@ -297,9 +302,6 @@ Cbsint=DYNAMIC
 Mso=DYNAMIC
 
 [ShpordVersions]
-12.0.0=Shop Order version 12.0.0
-12.1.0-GET=Shop Order version 12.1.0-GET
-12.1.0=Shop Order version 12.1.0
 13.0.0-GET=Shop Order version 13.0.0-GET
 13.0.0=Shop Order version 13.0.0
 21.1.0=Shop Order IFS Cloud 21.1.0
@@ -308,11 +310,11 @@ Mso=DYNAMIC
 22.2.0=Shop Order IFS Cloud 22.2.0
 23.1.0=Shop Order IFS Cloud 23.1.0
 23.2.0=Shop Order IFS Cloud 23.2.0
+24.1.0=Shop Order IFS Cloud 24.1.0
+24.2.0=Shop Order IFS Cloud 24.2.0
+25.1.0=Shop Order IFS Cloud 25.1.0
 
 [ShpordUpgrade]
-12.0.0=1210.upg
-12.1.0-GET=
-12.1.0=1300.upg
 13.0.0-GET=GET_TO_CLOUD.upg
 13.0.0=2110.upg
 21.1.0=2120.upg
@@ -320,10 +322,14 @@ Mso=DYNAMIC
 22.1.0=2220.upg
 22.2.0=2310.upg
 23.1.0=2320.upg
+23.2.0=2410.upg
+24.1.0=2420.upg
+24.2.0=2510.upg
 
 [CapMergeFiles]
 File1=Report.cre
 File2=ShopOrdUtil.api
+File3=ShopOrdOperToolAssign.apv
 
 [CapMergeFilesLast]
 File1=ShpordInfoSourceDefaultFolder.ins
@@ -331,17 +337,16 @@ File2=ShpordMvRefreshCategoryDetails.ins
 
 [PostInstallationData]
 File1=ShpordTimman.ins                                  {Always}
-File8=POST_SHPORD_UpgRefreshMvCategories.sql            {12.0.0; 12.1.0; 12.1.0-GET}
-File28=POST_SHPORD_UpdateSORevisedDueDate.sql           {12.0.0; 12.1.0; 12.1.0-GET; 13.0.0; 13.0.0-GET; 21.1.0}
+File4=POST_SHPORD_RemoveObsoleteReports.sql             {AnyUpgrade}
+File11=POST_Shpord_ShopOrderCostDetails.sql             {13.0.0; 13.0.0-GET}
 ```
 
 A few things this real file confirms about the rules above:
 
-- `12.1.0-GET=` in `[ShpordUpgrade]` is a real no-op upgrade entry — the version-to-next-version step existed but needed no script.
-- `[ShpordUpgrade]` has 10 entries against 11 versions in `[ShpordVersions]` — exactly one fewer, as the rule requires.
-- `[PostInstallationData]` entries mix `{Always}` with explicit multi-version lists like `{12.0.0; 12.1.0; 12.1.0-GET; 13.0.0; 13.0.0-GET; 21.1.0}` — files only fire for the upgrade-from versions they're relevant to, so an old data-fix script naturally stops running once every environment has upgraded past its listed versions.
+- `[ShpordUpgrade]` has 10 entries against 11 versions in `[ShpordVersions]`: one for every step, and none for the current version.
+- `[PostInstallationData]` entries mix `{Always}` and `{AnyUpgrade}` with explicit version lists like `{13.0.0; 13.0.0-GET}` — files only fire for the upgrade-from versions they're relevant to, so an old data-fix script naturally stops running once every environment has upgraded past its listed versions.
 
-The `-GET` suffix seen on some versions (`12.1.0-GET`, `13.0.0-GET`) isn't a special keyword the grammar treats differently — it's just a version string like any other. Across the wider checkout it consistently pairs with an upgrade script named `GET_TO_CLOUD.upg`, which points to it being a naming convention IFS used to mark the cohort of customers migrating from the older on-premise IFS Applications line into IFS Cloud during that transition, rather than anything with functional meaning in `deploy.ini` itself.
+The `-GET` suffix seen on some versions (`13.0.0-GET`) isn't a special keyword the grammar treats differently — it's just a version string like any other. Across the wider checkout it consistently pairs with an upgrade script named `GET_TO_CLOUD.upg`, which points to it being a naming convention IFS used to mark the cohort of customers migrating from the older on-premise IFS Applications line into IFS Cloud during that transition, rather than anything with functional meaning in `deploy.ini` itself.
 
 ---
 

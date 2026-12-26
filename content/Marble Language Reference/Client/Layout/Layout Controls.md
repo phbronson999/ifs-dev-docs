@@ -143,6 +143,8 @@ page OrderDetailPage using SalesOrderSet {
 }
 ```
 
+A `tab` can take `visible = [<condition>];`. Core uses it with record values. In IFS Cloud 25R1 (25.1.16) it's checked when the page loads, but not again when a page global changes: neither an action with `ludependencies` that reloads the page's data nor `refresh;` changed it, only opening the page again. To switch a screen between two layouts from a command, use two pages with a command on each that navigates to the other (`navigate "page/<Client>/<Page>";`).
+
 ---
 
 ## `panel`

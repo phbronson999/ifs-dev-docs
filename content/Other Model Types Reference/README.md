@@ -9,7 +9,7 @@ aliases:
 related:
   - '[[Marble Language Reference/README|IFS Marble Language Reference]]'
   - '[[Base Server Reference/README|IFS Base Server Reference]]'
-  - '[[Analytics Reference]]'
+  - '[[Analytics Reference/README|Analytics Reference]]'
 ---
 
 # Other Model Types Reference
@@ -61,6 +61,6 @@ Seen in the Developer Studio New Model menu but not pursued in this pass — no 
 
 ## See Also
 
-- [[Analytics Reference]] — Lobby and Tabular Model DSLs
+- [[Analytics Reference/README|Analytics Reference]] — Lobby and Tabular Model DSLs
 - [[Marble Language Reference/README|IFS Marble Language Reference]] — Client/Projection/Fragment
 - [[Base Server Reference/README|IFS Base Server Reference]] — Entity/Enumeration/Utility, and why some model types are XML-only with no text grammar

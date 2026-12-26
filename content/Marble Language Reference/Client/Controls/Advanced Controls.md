@@ -301,6 +301,8 @@ lov ConditionCodeRef with ReferenceConditionCodeSelector {
 | `columnexclude = true` | Column completely omitted — not available even in column chooser |
 | `columnexclude = [expr]` | Conditionally omit column based on parent/context |
 
+An excluded field is still loaded with the row. Core uses `columnexclude = [true]` to load a value the row needs without showing it, for example a URL that a [[Plugin|plugin]] bound to the list reads.
+
 ---
 
 ## `defaulttoprevious` — Pre-fill from Last Record
@@ -417,11 +419,19 @@ command StopDowntimeCommand for Site {
 }
 ```
 
+`visible = [component.global.X]` isn't checked again when only the global changes. An element checks its `visible` when its own data loads. Observed in IFS Cloud 25R1 (25.1.16) when a command sets the global:
+
+- `list ExampleLineList(ExampleLineArray) bind ExampleSelector { visible = [...]; }` shows and hides right away, because it loads its own rows.
+- `group ExampleGroup bind ExampleSelector { visible = [...]; }` (no array) has no data of its own. It shows or hides only when the selected record changes. Bind it through an array instead; see [[Group#Patterns & Tips|Group]].
+- A page-level `markdowntext { visible = [...]; }` is checked only when the page record changes. On a page whose record never changes, it never shows.
+- `emphasis` on a command (`emphasis Primary = [component.global.X];`) doesn't change when the global changes.
+- `refresh;` in the command makes the hidden elements appear, but the client logs "refresh in command is deprecated, please remove it!"
+
 ---
 
 ## `idletimer` — Inactivity Trigger
 
-Fires a command after the specified seconds of inactivity. `0` disables it; set dynamically via `component.Form.Idletimer`:
+Fires a command after the specified milliseconds of inactivity. `0` disables it; set dynamically via `component.Form.Idletimer`:
 
 ```marble
 page Form using ShopFloorWorkbenchHeadSet {
@@ -445,6 +455,8 @@ page Form using ShopFloorWorkbenchHeadSet {
    }
 }
 ```
+
+The placement takes only `selectionchanged`. `selector ExampleSelector { visible = [...]; }` is a parse error, so a page's selector can't be hidden from the client (checked in IFS Cloud 25R1, 25.1.16).
 
 ---
 

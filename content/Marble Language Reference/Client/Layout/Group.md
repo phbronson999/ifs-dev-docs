@@ -193,6 +193,21 @@ group ParameterGroup for TaskVirtual {
 > [!warning] Groups in Assistants Must Reference the Correct `for` Entity
 > In an assistant with a parent virtual and child virtual, each group must declare `for <CorrectVirtual>`. A group declared `for ParentVirtual` can't display child virtual attributes, and vice versa. Mismatch here silently shows empty fields.
 
+> [!warning] Showing and Hiding a Bound Group with a Global
+> `group ExampleLineGroup bind ExampleLineSelector;` shows the selector's selected record, but the group has no data of its own. Its `visible` is checked again only when the selected record changes, not when a command sets a page global. To show and hide it with a global, bind it through an array that returns the selected record (core uses both forms):
+>
+> ```marble
+> -- Client:
+> group ExampleLineGroup(CurrentLineArray) bind ExampleLineSelector {
+>    visible = [component.global.ShowLineDetails];
+> }
+>
+> -- Projection, on the ExampleLine entity: an array to itself on its full key returns the one row
+> array CurrentLineArray(LineId) to ExampleLine(LineId);
+> ```
+>
+> The group then shows and hides as soon as the command sets the global. Checked in IFS Cloud 25R1 (25.1.16). See [[Advanced Controls#`global` Page Variables|global]].
+
 ---
 
 ## See Also

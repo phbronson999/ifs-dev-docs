@@ -17,7 +17,7 @@ component <COMPONENT>;
 layer <Core|Cust>;
 projection <ProjectionName>;
 
-warningsenabled = ActionName1, ActionName2;   -- optional: show support-warnings dialog before these actions
+warningsenabled = ActionName1, EntityName1;   -- optional: actions/entities with supportwarnings
 
 include fragment <FragmentName>;
 @DynamicComponentDependency <COMPONENT>
@@ -39,7 +39,7 @@ page <PageName> using <EntitysetName> {
    editmode = <Inline|SingleCellEdit>;
    startupmode = search;
 
-   idletimer <seconds> command <CommandName>;
+   idletimer <milliseconds> command <CommandName>;
 
    selector <SelectorName> {
       selectionchanged command <CommandName>;
@@ -80,10 +80,10 @@ page <PageName> using <EntitysetName> {
 |---------|----------|-------------|
 | `client` | Yes | Names the client. Must match the filename without `.client`. |
 | `component` | Yes | IFS component code (e.g., `SHPORD`, `CONFIG`). |
-| `layer` | Yes | `Core` for IFS base; `Cust` for customer code. Cust files: `Ti` prefix, `-Cust` suffix. |
+| `layer` | Yes | `Core` for IFS base; `Cust` for customer code. Cust files end in `-Cust`; new ones get a prefix such as `C` (see [[Customization Naming]]). |
 | `projection` | Yes | The projection this client consumes. |
-| `warningsenabled` | No | Comma-separated list of action names that should show a support-warnings confirmation dialog before executing. |
-| `include fragment` | No | Imports a fragment's CLIENT section (and routes PROJECTION section to the paired projection). |
+| `warningsenabled` | No | Comma-separated list of actions and entities, usually the ones with `supportwarnings = [true]` in the projection, which return info and warning messages after they run. What it changes in the client hasn't been confirmed. See [[Action#Returning Info and Warning Messages]]. |
+| `include fragment` | No | Imports a fragment's CLIENT FRAGMENTS section. Include the same fragment in the client's projection too. |
 
 ---
 
@@ -165,7 +165,8 @@ command SelectorIdentifyCommand clone IdentifyCommand {
 | `exit OK;` | Closes dialog/assistant with success |
 | `exit CANCEL;` | Closes dialog/assistant without saving |
 | `exit;` | Closes without result |
-| `refresh;` | Refreshes the current page data |
+| `refresh;` | Refreshes the page's own record. Doesn't call lists bound with `using <Function>(...)` again; they refresh through `ludependencies` |
+| `refresh using <Function>();` | Refreshes everything that depends on the LUs the function returns (core `ClientRefresh` fragment); for polling when no action runs |
 | `copy <StructVar> into this;` | Copies structure fields into current record |
 | `focus <GroupName>.<AttrName>;` | Sets keyboard focus to a specific field |
 | `printdialog <VarResultKeys>;` | Opens a print dialog for the given report result keys |
@@ -341,6 +342,21 @@ command SelectSerialsForReceiptCmd for SerialToReceive {
 }
 ```
 
+### Calling state machine events
+
+An entity's state events are bound actions (see the `marble-projection` skill: the entity needs `crud` with `StateChange` or `Update`). Call one on the current record with `call Release();`, or on every selected row with `bulkcall` in a `bulkexecute`, as Core does (`bulkcall Cancel();`, `bulkcall Release();`):
+
+```marble
+command ReleaseCmd for CExampleOrder {
+   label = "Release";
+   mode = SelectedRecords;
+   enabled = [Objstate = "Planned"];
+   bulkexecute {
+      bulkcall Release();
+   }
+}
+```
+
 ---
 
 ## Page Features
@@ -365,9 +381,17 @@ command StopDowntimeCommand for Site {
 }
 ```
 
+`visible = [component.global.X]` isn't checked again when only the global changes; an element checks `visible` when its own data loads (25R1):
+
+- `list L(Array) bind S { visible = [...]; }` shows and hides right away.
+- `group G bind S` (no array) changes only when the selected record changes. Use `group G(CurrentLineArray) bind S { visible = [...]; }` with `array CurrentLineArray(LineId) to Line(LineId);` (an array to itself on its full key).
+- A page-level `markdowntext` changes only when the page record changes; a command's `emphasis` doesn't follow the global.
+- `refresh;` in the command works but logs "refresh in command is deprecated, please remove it!"
+- `imageviewer` can't be bound at all (`bind S` and `(Array) bind S` both fail at runtime). It shows media for the page record only: `imageviewer V;` or `imageviewer V using MediaLibraryResultSet(luname, keyref);`.
+
 ### `idletimer`
 
-Fires a command after the user is idle for the specified number of seconds. `0` means disabled (set dynamically):
+Fires a command after the user is idle for the specified number of milliseconds. `0` means disabled (set dynamically):
 
 ```marble
 page Form using ShopFloorWorkbenchHeadSet {
@@ -389,6 +413,8 @@ page Form using ShopFloorWorkbenchHeadSet {
 }
 ```
 
+The placement takes only `selectionchanged`; `visible` on it is a parse error. A `tab`'s `visible` is checked when the page loads, not again when a global changes; to switch layouts from a command, use two pages that `navigate` to each other.
+
 ### `list ... using Func(params)` — Parameterized List
 
 ```marble
@@ -409,9 +435,39 @@ navigator {
       page <PageName>;
       -- OR:
       assistant <AssistantName>;
+      -- OR:
+      lobby "<LobbyGUID>";
+      -- OR (opens in a new browser tab; no core client uses it):
+      external "<URL>";
    }
 }
 ```
+
+---
+
+## Plugin (Embedded Web Page)
+
+A `plugin` shows a web page inside the IFS page, in an iframe (core: Power BI, SSRS, Crystal, Esri maps). Vault note: [[Plugin]].
+
+```marble
+page ExampleReportPage using ExampleReportSet {
+   selector ExampleReportSelector;
+   plugin ExampleReportPlugin;                       -- or: plugin ExampleReportPlugin bind ExampleList;
+}
+
+plugin ExampleReportPlugin for ExampleReport {
+   label = "";                                       -- plain text; ${Attr} here gives a validator warning
+   url = "${BaseUrl}/report/${ReportId}";            -- text and attributes can be mixed
+   height = large;                                   -- small | medium | large | auto
+   fullscreen = [true];
+}
+```
+
+- Place it on the page or inside `arrange { }`, not inside a `tab` (parse error). With `bind`, it follows the selected record of a list, selector or singleton.
+- `height = large` fills the page to the bottom of the window (the page then scrolls by its 24 px bottom margin); `medium` is a fixed 412 px; `auto` is 150 px. The frame never sizes to the embedded page.
+- A placement can only override `label`; `visible` on a placement is a parse error. Core never sets `visible` on a plugin. On the definition it parses (before `fullscreen`, which must be last), but it's only checked again when the plugin's data reloads, not when a global changes. See the experiment callout in [[Plugin]] before relying on it.
+- A plugin bound to a list reads `${Attr}` from the selected row, and the list loads only the attributes it uses. Keep the URL attribute in the list as `field ReportUrl { columnexclude = [true]; }`, or the URL is empty and the plugin spins forever with no error.
+- The embedded site must allow framing (no `X-Frame-Options`/CSP `frame-ancestors` block), and an https IFS page can only embed https pages.
 
 ---
 
@@ -482,12 +538,6 @@ group <GroupName> for <Entity> {
       emphasis Alert = [<condition>];
       emphasis Info = [<condition>];
       emphasis Primary = [<condition>];
-   }
-   markdowntext {
-      visible = [MessageAttr != null];
-      text = "${MessageAttr}";
-      emphasis Warning = [true];
-      emphasis Info = [true];
    }
    command <CommandName>;
 }
@@ -746,7 +796,7 @@ commandgroup ButtonCmdGroup {
 | Artifact | Convention | Example |
 |----------|-----------|---------|
 | Core client | `<ScreenName>.client` | `ReceiveShopOrder.client` |
-| Cust client | `Ti<Feature>-Cust.client` | `TiTraceback-Cust.client` |
+| Cust client | `<Prefix><Feature>-Cust.client` | `CExample-Cust.client` |
 | Variable | `Var<PascalCase>` | `VarLotBatchNo`, `VarCostInfo` |
 | Global | `<camelCase>Exists` | `ActiveDownClockingExists` |
 | Badge attribute | `Objstate`, `TrackedStructureComplete` | state indicators |
@@ -756,7 +806,8 @@ commandgroup ButtonCmdGroup {
 
 ## Pitfalls
 
-- **`with Reference<X>Selector` must have `include fragment <X>Selector;`** in the client header. Missing include = build error.
+- **`with Reference<X>Selector` needs `include fragment <X>Selector;` only when `<X>` is defined in that selector fragment.** Then include it in the client and projection headers. Otherwise the generated `Reference<X>Selector` already exists: the client's `-Base.client` defines one for every reference target in the projection (REFERENCE SUPPORT).
+- **`<Entity>Selector` and `Reference<Entity>Selector` are generated** — the client's generated `-Base.client` defines `selector <Entity>Selector` for each entity and query in the projection, and `selector Reference<Entity>Selector` for each reference target. A new selector with one of these names fails to build. To change a generated selector, do what core does: `@Override` it (keeps the generated items and adds or changes yours) or `@Overtake` it (replaces it). For a second, different selector on the same entity, give it another name, such as `<Entity><Purpose>Selector`.
 - **`set` on `editable = [false]` fields is silently ignored** unless the projection's attribute has `insertable = [true]`.
 - **`lovswitch` replaces the field's implicit LOV** — only one `when` branch fires at a time. If no `when` matches, the field has no LOV.
 - **`parent.Attr` only works inside a child list** (bound to an array). Using it in a group on the parent entity causes a build error.
@@ -765,4 +816,4 @@ commandgroup ButtonCmdGroup {
 - **`#{...}` expressions run server-side** — use them only for arithmetic and date functions. Client-side boolean logic belongs in `[...]` expressions.
 - **`translatable = true` on `set`** marks the string for extraction into the IFS translation system. Use for any user-visible message that should be translated.
 - **`command clone` with `super;`** — `super;` must appear inside the overriding `execute {}`. Without it, the parent command logic is completely replaced.
-- **Don't duplicate `include fragment`** in both `.client` and `.projection` — the client's include handles both sides.
+- **A bound singleton needs an array:** `singleton X(SomeArray) bind Y;`. `singleton X bind Y;` generates, but the page fails when it loads ("Expected either [bindname] or [property] in binding."), because a singleton loads its own row. To show `Y`'s own record, use an array from the entity to itself on its full key. Core never binds a singleton without an array.

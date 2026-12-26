@@ -74,7 +74,7 @@ group AddIndirectClockingGroup for AddIndirectClockingStructure { ... }
 
 --------------------------- PROJECTION FRAGMENTS ----------------------------
 
--- Everything here is available to the projection that pairs with the including client
+-- Everything here is available to the projection that includes this fragment
 structure AddIndirectClockingStructure { ... }
 function FrameStartupUserIndirect Text;
 function CalcMinutesIndirect Number { ... }
@@ -198,27 +198,45 @@ action AddIndirectClocking {
 
 ## LOV Selector Fragments
 
-A common fragment pattern is a "Selector" — a fragment that just contains a projection entity (or query) acting as a LOV data source. It's included in any projection that needs to look up values from that entity:
+A common fragment pattern is a "Selector": a fragment whose query (occasionally an entity) is a LOV data source. Include it in the client and projection that need to look up values from it. In 25.1.16 core, almost every selector fragment has both sections: the query in PROJECTION FRAGMENTS, and in CLIENT FRAGMENTS an `@Overtake` of the generated `Reference<Query>Selector`, usually with a card for the LOV preview:
 
 ```marble
--- Convention: the fragment is named <Entity>Selector
--- It provides the entity definition for use as a LOV target
+-- Convention: the fragment is named <Query>Selector
 fragment UserAllowedSiteLovSelector;
-component FNDBAS;
+component MPCCOM;
 layer Core;
+
+----------------------------- CLIENT FRAGMENTS ------------------------------
+
+-- Replaces the selector the client generates for the reference target
+@Overtake Core
+selector ReferenceUserAllowedSiteLovSelector for UserAllowedSiteLov {
+   static Contract;
+   static ContractDesc;
+}
+
+card UserAllowedSiteLovCard for UserAllowedSiteLov {
+   label = "";
+   fieldranking Contract;
+   field Contract;
+   field ContractDesc;
+}
 
 --------------------------- PROJECTION FRAGMENTS ----------------------------
 
--- Just the entity declaration — no client constructs needed
 -- Other projections include this to reference UserAllowedSiteLov in their references
 query UserAllowedSiteLov {
-   from = "user_allowed_site_pub";
+   from = "user_allowed_site_lov";
+   lu = CompanySite;
    keys = Contract;
    attribute Contract Text {
-      fetch = "contract";
+      label = "Site";
+      format = uppercase;
+      lovcolumn = [true];
    }
    attribute ContractDesc Text {
-      fetch = "contract_desc";
+      label = "Site Description";
+      lovcolumn = [true];
    }
 }
 ```
@@ -263,6 +281,8 @@ MyDialogHandling.projection:
   include fragment UserAllowedSiteLovSelector;   → PROJECTION FRAGMENTS section
 ```
 
+A fragment is only a development construct and isn't deployed on its own. Its code is merged into each projection and client that includes it (see [[Generated Files]]), and those are what get deployed. Deploying a fragment from Developer Studio deploys every projection and client that includes it. So a deploy list names the projections and clients, not the fragment. This was checked on IFS Cloud 25R1.
+
 ---
 
 ## Patterns & Tips
@@ -271,10 +291,10 @@ MyDialogHandling.projection:
 > The standard convention is one `.fragment` file per dialog. Name the fragment after the dialog: `AddIndirectClockingDialog.fragment`. This co-locates the dialog UI, the data structure, and the server actions/functions in one file.
 
 > [!tip] LOV Selectors Are Shared Library Fragments
-> IFS ships hundreds of `*Selector.fragment` files (e.g., `UserAllowedSiteLovSelector.fragment`). These are the LOV libraries — include them by name to get access to common lookup entities like sites, employees, parts, etc.
+> IFS ships about 2,300 `*Selector.fragment` files (e.g., `UserAllowedSiteLovSelector.fragment`). These are the LOV libraries — include them by name to get access to common lookup entities like sites, employees, parts, etc.
 
 > [!tip] Customer Fragments Follow the Same Naming as Client/Projection
-> Customer fragments: `Ti<Feature>-Cust.fragment` with `layer Cust;`. The `-Cust` suffix is important — it distinguishes them from base code and prevents naming collisions.
+> Customer fragments: `<Prefix><Feature>-Cust.fragment` with `layer Cust;` (see [[Customization Naming]]). The `-Cust` suffix is important — it distinguishes them from base code and prevents naming collisions.
 
 ---
 

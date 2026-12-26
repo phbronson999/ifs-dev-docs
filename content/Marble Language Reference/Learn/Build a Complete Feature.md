@@ -25,7 +25,7 @@ related:
 
 > [!warning] What This Tutorial Assumes
 > - Developer Studio is set up and connected to a Build Place or another test environment you can deploy to.
-> - Your Cust component already exists and is registered. Setting up a new Cust component takes a few steps of its own that aren't covered here. `EXAMPLE` stands in for your component.
+> - Your Cust component already exists and is registered. To set up a new one, see [[Setting Up a Cust Component]]. `EXAMPLE` stands in for your component.
 
 > [!note] Checked against IFS Cloud 25R1
 > The file formats and patterns here come from the 25R1 (25.1.16) core and a 25R1 customization workspace. Details may differ in other releases.
@@ -125,9 +125,9 @@ states {
       on Approve transitionTo Approved;
       on Reject  transitionTo Rejected;
    }
-   endstate Approved;
-   endstate Rejected;
-   endstate Cancelled;
+   endstate Approved { }
+   endstate Rejected { }
+   endstate Cancelled { }
 }
 ```
 
@@ -143,7 +143,7 @@ See [[Entity (Base Server)]] for the full syntax, including the `states` block, 
 
 ## Step 3: Create the Table Script
 
-In the Cust layer, a `.cdb` script creates the entity's table. Cust components don't deploy `.cre` files, so the `.cdb` is required: it's deployed during installation as well as in development.
+In the Cust layer, a `.cdb` script creates the entity's table. The generated `.cre` runs only when a component is installed for the first time: according to IFS, a delivery doesn't run `.cre` files for components that are already installed, and a fresh install skips `.cdb` files. So the `.cdb` is what adds the table to databases that already have the component.
 
 First, declare the request-number sequence in `LeaveRequest-Cust.storage`:
 

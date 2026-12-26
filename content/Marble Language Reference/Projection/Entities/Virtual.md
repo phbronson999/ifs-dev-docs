@@ -116,6 +116,7 @@ virtual AdjustOperationSplitVirtual {
 
    -- Server operation that processes the distributed quantities
    action AdjustSplitQuantities {
+      -- Adds an info$_ parameter for returning messages (see Action)
       supportwarnings = [true];
       ludependencies = ShopOrd, ShopOrderOperation;
    }

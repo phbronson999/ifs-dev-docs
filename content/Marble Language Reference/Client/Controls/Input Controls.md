@@ -14,6 +14,7 @@ aliases:
   - date time picker
   - colorpicker
   - color picker
+  - colorpalette
   - radiogroup
   - radio button
   - ratingcontrol
@@ -195,24 +196,53 @@ A palette-based color selector. The user picks from a predefined set of IFS colo
 
 > [!abstract] Syntax
 > ```marble
-> colorpicker <AttrName> {
->    label            = "<label>";
->    defaultemphasis <ColorpickerN> = [true];    -- default selected swatch
->    editable         = [<expression>];
->    size             = <Small | Medium | Large | FullWidth>;
+> field <AttrName> {
+>    label = "<label>";
+>    colorpicker {
+>       defaultemphasis <ColorpickerN> = [true];    -- default selected swatch
+>    }
 > }
 > ```
 
 ```marble
-colorpicker CategoryColor {
-   label           = "Category Color";
-   defaultemphasis Colorpicker4 = [true];   -- 5th palette color as default
-   editable        = [IsEditable];
+field CategoryColor {
+   label = "Category Color";
+   colorpicker {
+      defaultemphasis Colorpicker4 = [true];   -- 5th palette color as default
+   }
 }
 ```
 
 > [!note] Color Constants: `Colorpicker0` – `Colorpicker18`
-> The palette has 19 pre-defined colors (indices 0–18). The selected value is stored in the attribute as the constant name string. See [[Emphasis and Colors]] for the `boximage` usage pattern that pairs with color picker values.
+> The palette has 19 pre-defined colors (indices 0–18). The selected value is stored in the attribute in lowercase, for example `colorpicker4`.
+
+### `colorpalette`
+
+A custom color palette, built by extending one of the design system's predefined palettes. A field's `colorpicker` block uses it.
+
+> [!abstract] Syntax
+> ```marble
+> colorpalette <Name> extends <SystemColorPaletteRef> {
+>    columns = <N>;
+>    colorvalue "<ColorName>";   -- one or more colors from the base palette
+> }
+>
+> -- Used by a field:
+> field <AttrName> {
+>    colorpicker {
+>       colorpalette <Name>;
+>    }
+> }
+> ```
+
+```marble
+colorpalette ExamplePalette extends Dataviz {
+   columns = 3;
+   colorvalue "Green3";
+   colorvalue "Cyan4";
+   colorvalue "Blue5";
+}
+```
 
 ---
 

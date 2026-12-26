@@ -114,43 +114,47 @@ navigator {
 
 ## Example — Customer Navigator with Sub-Entries and Inline Entries
 
-> [!example] Source: `config/model/config/TiTraceback-Cust.client` (workspace)
+> [!example] Generalized from a Cust client in the workspace. `C` is the customization prefix (see [[Customization Naming]]).
 
 ```marble
 navigator {
    -- Root-level customer entry with nested sub-entries
-   entry TiTracebackNavEntry parent TiCustomizationNavigatorRoot.TiCustomizationRootNavEntry at index 103 {
-      label = "Tietex Traceback";
+   entry COrderTrackingNavEntry parent CCustomizationNavigatorRoot.CCustomizationRootNavEntry at index 103 {
+      label = "Order Tracking";
       -- Sub-entries reference named entries defined below (outside the navigator block)
-      entry TiCardingBridgeNavEntry;
-      entry TiWarpingBridgeEntry;
-      entry TiStitchbondBridgeEntry;
-      entry TiFinishingBridgeNavEntry;
-      entry TiInspectionBridgeNavEntry;
-      entry TiTracebackOverviewNavEntry;
+      entry COrderNavEntry;
+      entry COrderLineNavEntry;
+      entry CShipmentNavEntry;
+      entry CInvoiceNavEntry;
+      entry CDeliveryNavEntry;
+      entry COrderOverviewNavEntry;
    }
 }
 
 -- Entries defined outside the navigator block are referenced by name above
-entry TiCardingBridgeNavEntry {
-   label = "Carding Bridge";
-   page TiCardingBridgePage;      -- opens the page defined in the same or included fragment
+entry COrderNavEntry {
+   label = "Orders";
+   page COrderPage;   -- opens the page defined in the same or included fragment
 }
-entry TiWarpingBridgeEntry {
-   label = "Warping Bridge";
-   page TiWarpingBridgePage;
+entry COrderLineNavEntry {
+   label = "Order Lines";
+   page COrderLinePage;
 }
-entry TiStitchbondBridgeEntry {
-   label = "Stitchbond Bridge";
-   page TiStitchbondBridgePage;
+entry CShipmentNavEntry {
+   label = "Shipments";
+   page CShipmentPage;
 }
-entry TiFinishingBridgeNavEntry {
-   label = "Finishing Bridge";
-   page TiFinishingBridgePage;
+entry CInvoiceNavEntry {
+   label = "Invoices";
+   page CInvoicePage;
 }
-entry TiTracebackOverviewNavEntry {
-   label = "Traceback Overview";
-   page TiTracebackOverviewPage;
+entry CDeliveryNavEntry {
+   label = "Deliveries";
+   page CDeliveryPage;
+}
+entry COrderOverviewNavEntry {
+   label = "Order Overview";
+   page COrderOverviewPage;
 }
 ```
 
@@ -280,7 +284,7 @@ navigator {
 > When a parent entry has many children, define the child entries as standalone `entry` blocks below the `navigator { }` block and just reference their names inside the parent. This keeps the navigator block readable and allows entries to be reused in multiple navigator contexts.
 
 > [!tip] Entry Names Must Be Globally Unique Within a Component
-> Navigator entry names are scoped to the component. If two `.client` files in the same component declare an entry with the same name, you'll get a build error. Prefix customer entries with your organization prefix (e.g., `Ti`) to avoid collisions.
+> Navigator entry names are scoped to the component. If two `.client` files in the same component declare an entry with the same name, you'll get a build error. Prefix customer entries with your customization prefix (e.g., `C`; see [[Customization Naming]]) to avoid collisions.
 
 > [!warning] `parent` Path Must Resolve at Runtime
 > The `parent` path (`SomethingNavigator.SomeEntry`) must exist when the Aurena UI loads. If the referenced parent component is not deployed, your entry won't appear — with no error shown. Verify the parent path exists in the target environment.

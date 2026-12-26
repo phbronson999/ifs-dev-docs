@@ -24,7 +24,7 @@ A ==function== is a projection construct that maps to a server-side read operati
 - Computing a result from user input (e.g., time calculation)
 - Returning a complex object or list of entity records based on parameters
 
-The Marble framework generates an OData function import (`GET`) for each function. By default you implement it in the projection's [[PLSVC File|.plsvc]] as `FUNCTION <Function_Name>___` (triple underscore). `implementation = "Java"` moves the implementation to Java instead.
+The Marble framework generates an OData function import (`GET`) for each function. By default you implement it in the projection's [[PLSVC File|.plsvc]] as `FUNCTION <Function_Name>___` (triple underscore). `implementation = "Java"` moves the implementation to Java instead (see [[Java Implementation]]).
 
 > [!abstract] Syntax
 > ```marble
@@ -80,9 +80,9 @@ Listed from most to least used in IFS Cloud 25.1.16 core.
 | `basedon` | No | For a `List<Entity()>` function: the entityset the rows come from, e.g. `basedon CompanySet;`. |
 | `from` | No | For a `List<Entity()>` function: a different table or view to read from. |
 | `alterattribute` | No | Overrides the `fetch` expression for a specific attribute in the returned entity list. Used to inject computed columns into a `List<Entity()>` result. |
-| `ludependencies` | No | LUs whose data the client should refresh along with the result. Used on about 1,000 core functions. |
+| `ludependencies` | No | LUs the result depends on. When an action or save that lists one of them in its own `ludependencies` finishes, the client fetches the function again. No `refresh` statement is needed (see [[LU Dependencies]]). Used on about 1,000 core functions. Write it after `implementation`; the other order is a parser error. |
 | `initialcheck` | No | An access check, as on [[Action#Keywords\|actions]]: `none`, `implementation`, or a named check. |
-| `implementation` | No | Where the function is implemented if not in the `.plsvc`. The only value on core functions is `"Java"` (about 140). |
+| `implementation` | No | Where the function is implemented if not in the `.plsvc`. The only value on core functions is `"Java"` (about 140); see [[Java Implementation]]. |
 | `syncpolicy` | No | For mobile (offline) apps: `Online` or `Offline`. |
 
 ---

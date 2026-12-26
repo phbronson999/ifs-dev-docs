@@ -74,21 +74,21 @@ You will build this in ten steps. Each step shows exactly what to add and why.
 
 | File | Type | Purpose |
 |------|------|---------|
-| `LeaveRequestHandling.projection` | Projection | Data contract: entity, entityset, reference, action |
-| `LeaveRequest.client` | Client | UI: employee selector, list page, form page, navigator entry, command |
+| `LeaveRequestHandling-Cust.projection` | Projection | Data contract: entity, entityset, reference, action |
+| `LeaveRequest-Cust.client` | Client | UI: employee selector, list page, form page, navigator entry, command |
 
-The employee LOV's selector goes straight in the client file. IFS core often packages selectors in [[Fragment|fragments]] so many screens can share them, but for one screen a separate fragment is just an extra file.
+Cust-layer files carry a `-Cust` suffix; the name inside the file leaves it off. The employee LOV's selector goes straight in the client file. IFS core often packages selectors in [[Fragment|fragments]] so many screens can share them, but for one screen a separate fragment is just an extra file.
 
 ---
 
 ## Step 1: Create the Projection File
 
-Every screen starts with the projection. Create `LeaveRequestHandling.projection`.
+Every screen starts with the projection. Create `LeaveRequestHandling-Cust.projection`.
 
 The file opens with three header lines:
 
 ```marble
-projection LeaveRequestHandling;  -- matches the file name; client files refer to it
+projection LeaveRequestHandling;  -- the file name without -Cust; client files refer to it
 component EXAMPLE;                -- the IFS component this belongs to
 layer Cust;                       -- Cust = customization layer (your code)
 ```
@@ -172,7 +172,7 @@ action SubmitLeaveRequest {
 
 ## Step 5: Create the Client File
 
-Create `LeaveRequest.client`. The header names the client and the projection it consumes:
+Create `LeaveRequest-Cust.client`. The header names the client and the projection it consumes:
 
 ```marble
 client LeaveRequest;
@@ -383,7 +383,7 @@ navigator {
 
 Here are the two final files as they stand after all ten steps, with each part in the section Developer Studio uses for it (see [[Client File Structure]] and [[Projection File Structure]]).
 
-### `LeaveRequestHandling.projection`
+### `LeaveRequestHandling-Cust.projection`
 
 ```marble
 projection LeaveRequestHandling;
@@ -416,7 +416,7 @@ action SubmitLeaveRequest {
 }
 ```
 
-### `LeaveRequest.client`
+### `LeaveRequest-Cust.client`
 
 ```marble
 client LeaveRequest;

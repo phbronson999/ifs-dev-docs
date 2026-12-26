@@ -55,10 +55,11 @@ A projection never creates a brand-new entity. Every projection entity is a base
 | `entity` | Yes | Declares the entity. Name must match the base server entity (LU) name. |
 | `@Override` | Yes | Required whenever the projection changes an entity, in every layer. |
 | `using` | No | `entity <Name> using <BaseEntity>` declares a second projection entity on top of an existing entity, usually with its own `keys`, `from`, or `where`. |
-| `crud` | No | Comma-separated list of allowed operations: `Create`, `Read`, `Update`, `Delete`. Omit to inherit defaults. |
+| `crud` | No | Comma-separated list of allowed operations: `Create`, `Read`, `Update`, `Delete`, `StateChange`. Omit to inherit defaults. State events need `StateChange` or `Update` (see [[Action#State Machine Events]]). |
 | `from` | No | Database view or table name. Defaults to the LU's standard view. Override when you need a custom view. |
 | `keys` | No | Comma-separated list of key attributes. Typically inherited from the LU — only specify to override. |
-| `ludependencies` | No | Other LUs whose cache must be refreshed after changes to this entity. Used by the framework to invalidate related client data. |
+| `ludependencies` | No | Other LUs whose cache must be refreshed after changes to this entity. Used by the framework to invalidate related client data. See [[LU Dependencies]]. |
+| `supportwarnings` | No | `supportwarnings = [true];` marks create, update and delete on the entity as returning info and warning messages, like `supportwarnings` on an action. Core sets it on about 1,700 entities. See [[Action#Returning Info and Warning Messages]]. |
 | `attribute` | No | Adds or overrides an attribute. See [[Attribute Modifiers]] for all sub-keywords. |
 | `reference` | No | Declares a FK lookup. See [[References and Arrays]]. |
 | `array` | No | Declares a one-to-many child relationship. See [[References and Arrays]]. |

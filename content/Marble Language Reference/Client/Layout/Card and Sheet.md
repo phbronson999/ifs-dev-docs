@@ -31,7 +31,7 @@ related:
 
 ## `card`
 
-A `card` defines the layout of a single record when it is displayed in **Card View** (a visual alternative to List View in a grid), or when used as a popup/detail template in [[Data Views#Calendar|Calendar]] and [[Data Views#Tree Diagram|Tree Diagram]] controls.
+A `card` defines the layout of a single record when it is displayed in **Card View** (a visual alternative to List View in a grid), or when used as a popup/detail template in [[Data Views#Calendar|Calendar]] and [[Data Views#`treediagram`|Tree Diagram]] controls.
 
 A `card` is a layout template — not a page or a data source. It references attributes from the same entity as the list or calendar it belongs to.
 

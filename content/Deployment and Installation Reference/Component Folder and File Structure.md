@@ -138,7 +138,7 @@ PL/SQL and generated SQL, keyed by Logical Unit or projection name:
 | `.plsvc` | `<Name>Handling.projection` in `model/` | Skeleton generated when a projection action/function is given a PL/SQL server implementation; body hand-written. |
 | `.rdf` | `<Name>.report` in `model/`, `<Name>Rep.rdl`/`.xsd` in `server/reports/` | **Fully generated** — its header literally reads *"This file is generated and will be overwritten at next model change."* Don't hand-edit. |
 | `.upg` | Listed in `deploy.ini`'s `[<component>Upgrade]` | Hand-written upgrade script, one per version-to-version step. See [[Component Deployment Profile File]]. |
-| `.cdb` | Named after a release/service-update baseline (e.g. `23R2-GA.cdb`, `23R2-SU4.cdb`) | Hand-written correction script for a specific release baseline — distinct from `.upg`, which is keyed to a version transition rather than a release tag. |
+| `.cdb` | In core, named after a release/service-update baseline (e.g. `25R1-GA.cdb`, `25R1-SU05.cdb`). In the Cust layer, named `<MMDDYY>_<Description>_<Component>.cdb` | Hand-written database change script. In core, a correction script for a specific release baseline — distinct from `.upg`, which is keyed to a version transition rather than a release tag. In the Cust layer, it's how new tables and columns reach the database, so it's required for them; Cust `.cdb` files aren't listed in `deploy.ini`. See [[Build a Complete Feature]]. |
 | `POST_<COMPONENT>_*.sql` | Listed in `deploy.ini`'s `[PostInstallationData]` / `[PostInstallationDataSeq]` | Hand-written; runs after all components are deployed. See [[Component Deployment Profile File#`[PostInstallationData]`, `[PostInstallationDataSeq]`, and `[PostInstallationObject]`\|Component Deployment Profile File]]. |
 
 #### `database/BIServices/`
@@ -290,7 +290,7 @@ fndbas/
 | `.plsql` / `.views` / `.storage` skeletons (body hand-filled) | `server/reports/images/**` — no editor creates this folder or copies images into it |
 | `.plsvc` skeletons (body hand-filled) | `server/lobby/**` — exported from the Lobby Designer UI, checked in by hand |
 | `.rdf` (fully generated, never hand-edited) | Java classes' method bodies under `source/<component>/projection/packages/**/*.java` (skeleton is generated, logic is not) |
-| `.rdl` / `.xsd` report layout + schema (via the report designer) | `.upg`, `.cdb`, and `POST_*.sql` scripts (hand-written, though their *entries* in `deploy.ini` are added via the Developer Studio deploy.ini editor) |
+| `.rdl` / `.xsd` report layout + schema (via the report designer) | `.upg`, `.cdb`, and `POST_*.sql` scripts (hand-written; `.cdb` files aren't listed in `deploy.ini` to run: Cust `.cdb` files never are, and in 25.1.16 core the only `.cdb` entry is one under `[ObsoleteFilesRemove]`) |
 | `BIServices/*.cre` / `.apv` / `.ins` scaffolding | — |
 
 ---

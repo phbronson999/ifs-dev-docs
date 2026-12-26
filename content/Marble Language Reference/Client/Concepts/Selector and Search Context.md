@@ -33,33 +33,38 @@ These two constructs control how users **find** records to work with on a page, 
 
 A `selector` is a top-of-page control that lets the user choose the record(s) displayed on the page. It functions like a persistent header filter. On a detail (form) page, the selector is typically a dropdown or field that drives the main entity being shown.
 
-A `selector` in a `.client` file references a `selector` construct defined in the projection or a fragment.
+A `selector` is defined in the client, or in a fragment's CLIENT FRAGMENTS section, and placed on a page or tree by name. The projection provides the entity set the page reads.
 
 > [!abstract] Syntax
 > ```marble
-> -- Reference (in a page or group):
-> selector <SelectorName>;
+> -- Definition (in the client or a fragment):
+> selector <SelectorName> for <Entity> {
+>    label = "${<Attr1>} - ${<Attr2>}";
+>    static <Attr1>;
+>    static <Attr2>;
+> }
 >
-> -- Tree usage (reference to main entity selector):
-> tree <Name> for <Entity> {
->    selector = <SelectorName>;
->    ...
+> -- Placement (in a page or tree):
+> selector <SelectorName>;
+> selector <SelectorName> {
+>    selectionchanged command <CommandName>;
 > }
 > ```
 
 ```marble
--- Reference a selector on a page:
-page ProjectDetailPage using ProjectSet {
-   selector = ProjectSelector;
+-- Define a selector and place it on a page:
+selector ExampleProjectSelector for ExampleProject {
+   label = "${ProjectId} - ${Description}";
+   static ProjectId;
+   static Description;
+}
+
+page ProjectDetailPage using ExampleProjectSet {
+   selector ExampleProjectSelector;
    group ProjectHeaderGroup;
    list ProjectLinesList;
 }
 ```
-
-The `selector` construct itself is defined in the projection or fragment (see [[Entityset]] and [[Fragment]]) — the `.client` file only references it by name.
-
-> [!note] Selectors Are Defined in Projections
-> A `selector` is not purely a client construct — it has both a projection-side definition (which entity/query it queries) and a client-side reference (where it appears on the page). The fragment pattern is common: a `XxxSelector.fragment` file contains both the projection entityset definition and the client selector layout.
 
 ---
 
@@ -159,7 +164,7 @@ page SearchPage using WorkOrderSet {
 ## Patterns & Tips
 
 > [!tip] Fragment Pattern for Reusable Selectors
-> Selectors used on multiple pages should be placed in a fragment file (`XxxSelector.fragment`). The fragment provides both the projection entityset (server side) and the client selector layout (UI side). Include it with `include fragment XxxSelector;` in each client file and in its projection. See [[Fragment]].
+> Selectors used on multiple pages should be placed in a fragment file (`XxxSelector.fragment`). The fragment provides both the projection query or entity (server side) and the client selector layout (UI side). Include it with `include fragment XxxSelector;` in each client file and in its projection. See [[Fragment]].
 
 > [!tip] `pinnedsearchfields` for Multi-Tenant Contexts
 > In an IFS implementation with multiple companies, `pinnedsearchfields = Company` ensures Company is always visible and can never be accidentally removed from the filter. This is a critical guard against users inadvertently querying across company boundaries.

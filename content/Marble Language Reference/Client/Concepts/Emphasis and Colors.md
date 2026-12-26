@@ -98,15 +98,17 @@ Odd-numbered constants are the main colors; even-numbered are lighter variants o
 
 ## Color Picker Constants
 
-Used specifically with the [[Input Controls#Color Picker|color picker]] control to set the default selected color.
+Used with the [[Input Controls#`colorpicker`|color picker]] control to set the default selected color.
 
 | Range | Usage |
 |-------|-------|
 | `Colorpicker0` – `Colorpicker18` | Pre-defined palette entries for the color picker control |
 
 ```marble
-colorpicker CategoryColor {
-   defaultemphasis Colorpicker4 = [true];   -- starts with the 5th palette color selected
+field CategoryColor {
+   colorpicker {
+      defaultemphasis Colorpicker4 = [true];   -- starts with the 5th palette color selected
+   }
 }
 ```
 
@@ -118,17 +120,17 @@ colorpicker CategoryColor {
 |---------|----------------|
 | [[Display Controls#Badge\|Badge]] | The chip background/text color |
 | [[Display Controls#Boolean\|Boolean]] | The true/false toggle color |
-| [[Display Controls#State Indicator\|State Indicator]] | The state bubble background |
-| [[Display Controls#Progress Field\|Progress Field]] | Progress bar segment color |
-| [[Charts#Bar Chart\|Bar Chart]] | Individual bars |
-| [[Charts#Line Chart\|Line Chart]] | Line series |
-| [[Charts#Funnel Chart\|Funnel Chart]] | Funnel segments |
-| [[Charts#Pie Chart\|Pie Chart]] | Pie slices |
+| [[Display Controls#`stateindicator`\|State Indicator]] | The state bubble background |
+| [[Display Controls#`progressfield`\|Progress Field]] | Progress bar segment color |
+| [[Charts#`barchart`\|Bar Chart]] | Individual bars |
+| [[Charts#`linechart`\|Line Chart]] | Line series |
+| [[Charts#`funnelchart`\|Funnel Chart]] | Funnel segments |
+| [[Charts#`piechart`\|Pie Chart]] | Pie slices |
 | [[Data Views#Timeline\|Timeline]] | Entry color |
-| [[Data Views#Tree Diagram\|Tree Diagram]] | Node color stripe |
-| [[Data Views#Box-matrix\|Box-matrix]] | Box border top color |
+| [[Data Views#`treediagram`\|Tree Diagram]] | Node color stripe |
+| [[Data Views#`boxmatrix`\|Box-matrix]] | Box border top color |
 | [[Data Views#Calendar\|Calendar]] | Event chip color |
-| [[Display Controls#Markdown Text\|Markdown Text]] | Text/background color |
+| [[Display Controls#`markdowntext`\|Markdown Text]] | Text/background color |
 
 ---
 

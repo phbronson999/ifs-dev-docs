@@ -17,7 +17,6 @@ aliases:
   - radarchart
   - stackedchart
   - chartsettings
-  - colorpalette
   - constantline
 related:
   - '[[Emphasis and Colors]]'
@@ -28,7 +27,7 @@ related:
 
 # Charts
 
-IFS Marble supports four chart types — bar, line, pie, and funnel — as first-class client constructs. Charts bind to an entity or query and use a consistent property set. They appear alongside lists and groups on pages, and support drill-down navigation when a slice or bar is clicked.
+IFS Marble has six chart types as client constructs: bar, line, pie, funnel, radar, and stacked. Charts bind to an entity or query and appear alongside lists and groups on pages.
 
 | Chart | Comparable to | Purpose |
 |-------|--------------|---------|
@@ -36,23 +35,30 @@ IFS Marble supports four chart types — bar, line, pie, and funnel — as first
 | `linechart` | Chart.js Line, Recharts Line | Trending over time or ordered categories |
 | `piechart` | Chart.js Pie/Doughnut | Proportional distribution |
 | `funnelchart` | Funnel.js, Recharts Funnel | Stage-by-stage conversion / volume drop-off |
+| `radarchart` | Chart.js Radar | Several values per category on axes from a center point |
+| `stackedchart` | Chart.js stacked bar | Values stacked per category |
+
+Bar, line, radar, and stacked charts declare their axes in `x { }` and `y { }` blocks. Pie and funnel charts use top-level `argument` and `value` lines instead.
 
 ---
 
 ## Common Chart Properties
 
-All four chart types share this core property set:
+The chart types share these properties (not every one applies to every type):
 
 | Property | Type | Description |
 |----------|------|-------------|
 | `label` | String | Chart title; supports [[Interpolation\|`${Attr}` interpolation]] |
+| `orderby` | Attribute list | Sort order of the data: `orderby = PeriodEnd asc;` |
+| `height` | `small`, `medium`, `large`, `auto` | Chart height: `height = medium;` |
 | `filter` | Expression | Record filter: `filter = [Company = GlobalCompany];` |
-| `details` | Page Reference | Drill-down: clicking a bar/slice navigates to a page |
 | `collapsed` | Boolean | Starts collapsed: `collapsed = [true];` |
 | `visible` | Boolean/Expression | Visibility condition |
 | `emphasis` | Color expression | Series colors — see [[Emphasis and Colors]] |
-| `crosshairs` | Boolean | Show crosshair lines on hover (`true` by default; bar and line only) |
-| `centerlabel` | Boolean | Show sum total in center (pie and funnel only) |
+| `crosshairs` | Boolean | Show crosshair lines on hover (`true` by default). Core turns it off with `crosshairs = false;` on bar and line charts |
+| `centerlabel` | Boolean | Show sum total in center (pie) |
+| `details` | URL string | Drill-down URL. In core, only on `stackedchart`, mostly on a `y` value |
+| `command` / `commandgroup` | Command reference | Commands run from the chart |
 
 ---
 
@@ -61,43 +67,61 @@ All four chart types share this core property set:
 > [!abstract] Syntax
 > ```marble
 > barchart <Name> for <Entity> {
->    label     = "<title>";
->    filter    = [<condition>];
->    details   = <PageName>(<args>);
->    collapsed = [<boolean>];
->    crosshairs = [<boolean>];
->    visible   = [<expression>];
+>    label      = "<title>";
+>    orderby    = <Attr> asc;
+>    height     = <small|medium|large|auto>;
+>    filter     = [<condition>];
+>    collapsed  = [<boolean>];
+>    crosshairs = false;
+>    visible    = [<expression>];
 >
->    category <CategoryAttr>;     -- X-axis / bar groups
->    value    <ValueAttr>;        -- bar height
->    series   <SeriesAttr>;       -- optional: multiple bar series
->    emphasis <ColorConstant> = [<expression>];
+>    x {
+>       label = "<axis title>";
+>       value <CategoryAttr>;         -- one bar group per value
+>    }
+>    y {
+>       label = "<axis title>";
+>       value <ValueAttr> {           -- one series per value line
+>          label = "<series name>";
+>          emphasis <ColorConstant> = [true];
+>          seriestype = line;         -- optional: draw this series as a line
+>       }
+>       split {                       -- optional: one series per value of this attribute
+>          value <SeriesAttr>;
+>       }
+>    }
+>    command <CommandName>;
 > }
 > ```
 
 ```marble
-barchart SalesPerRegionChart for SalesSummary {
+barchart ExampleSalesPerRegionChart for ExampleSalesSummary {
    label  = "Sales by Region";
-   filter = [FiscalYear = CurrentYear];
-
-   category RegionName;
-   value    TotalSales;
-   emphasis Complementary3 = [true];    -- all bars blue
-
-   details = RegionSalesPage("RegionCode eq $[RegionCode]");
+   height = medium;
+   x {
+      label = "Region";
+      value RegionName;
+   }
+   y {
+      label = "Sales";
+      value TotalSales {
+         emphasis Complementary3 = [true];
+      }
+   }
 }
 
--- Multi-series bar chart:
-barchart BudgetVsActualChart for BudgetSummary {
-   label    = "Budget vs. Actual";
-   category Period;
-   value    BudgetAmount;
-   series   CategoryType;    -- groups bars by CategoryType within each Period
+-- Several series: one bar per y value within each period
+barchart ExampleBudgetVsActualChart for ExampleBudgetSummary {
+   label = "Budget vs. Actual";
+   x {
+      value Period;
+   }
+   y {
+      value BudgetAmount;
+      value ActualAmount;
+   }
 }
 ```
-
-> [!tip] `details` Turns Charts into Navigation
-> Adding `details = SomePage(...)` to a chart makes every bar/slice clickable. Clicking navigates to a filtered detail page. This is one of the most effective patterns for ERP dashboards — a chart is both a visualization and a navigation entry point.
 
 ---
 
@@ -107,26 +131,65 @@ barchart BudgetVsActualChart for BudgetSummary {
 > ```marble
 > linechart <Name> for <Entity> {
 >    label      = "<title>";
+>    orderby    = <Attr> asc;
+>    height     = <small|medium|large|auto>;
 >    filter     = [<condition>];
->    details    = <PageName>(<args>);
 >    collapsed  = [<boolean>];
->    crosshairs = [<boolean>];
+>    crosshairs = false;
 >    visible    = [<expression>];
 >
->    category <CategoryAttr>;     -- X-axis
->    value    <ValueAttr>;        -- Y-axis (line height)
->    series   <SeriesAttr>;       -- optional: multiple lines
->    emphasis <ColorConstant> = [<expression>];
+>    x {
+>       label = "<axis title>";
+>       value <CategoryAttr>;         -- X-axis
+>    }
+>    y {
+>       label = "<axis title>";
+>       value <ValueAttr> {           -- one line per value line
+>          label = "<series name>";
+>          markers = true;
+>          emphasis <ColorConstant> = [true];
+>       }
+>       split {                       -- optional: one line per value of this attribute
+>          value <SeriesAttr>;
+>       }
+>    }
 > }
 > ```
 
 ```marble
-linechart OrderTrendChart for OrderHistory {
-   label    = "Order Volume Trend";
-   filter   = [CompanyId = Company];
-   category OrderMonth;
-   value    OrderCount;
-   emphasis Complementary5 = [true];
+linechart ExampleTrendChart for ExampleSummary {
+   label = "Average and Max";
+   orderby = PeriodEnd asc;
+   x {
+      label = "Period End";
+      value PeriodEnd;
+   }
+   y {
+      label = "mm/s";
+      value AvgValue {
+         emphasis Complementary2 = [true];
+      }
+      value MaxValue {
+         emphasis Complementary7 = [true];
+      }
+   }
+}
+
+-- One line per routing alternative:
+linechart ExampleUnitCostChart for ExampleCostSimulation {
+   label = "Unit Cost per Alternative";
+   orderby = AlternativeNo, LotSize;
+   x {
+      label = "Lot Size";
+      value LotSize;
+   }
+   y {
+      label = "Unit Cost";
+      value TotalCost;
+      split {
+         value AlternativeNo;
+      }
+   }
 }
 ```
 
@@ -138,24 +201,25 @@ linechart OrderTrendChart for OrderHistory {
 > ```marble
 > piechart <Name> for <Entity> {
 >    label       = "<title>";
+>    orderby     = <Attr>;
+>    height      = <small|medium|large|auto>;
 >    filter      = [<condition>];
->    details     = <PageName>(<args>);
 >    collapsed   = [<boolean>];
 >    centerlabel = [<boolean>];    -- show sum in the donut hole
 >    visible     = [<expression>];
 >
->    category <CategoryAttr>;     -- slice labels
->    value    <ValueAttr>;        -- slice sizes
+>    argument <CategoryAttr>;      -- slice labels; can take a { label = "..."; } block
+>    value    <ValueAttr>;         -- slice sizes
 >    emphasis <ColorConstant> = [<expression>];
 > }
 > ```
 
 ```marble
-piechart OrdersByStatusChart for OrderSummary {
+piechart ExampleOrdersByStatusChart for ExampleOrderSummary {
    label       = "Orders by Status";
    centerlabel = [true];    -- shows total count in the center
 
-   category Objstate;
+   argument Objstate;
    value    RecordCount;
    emphasis StateOpen      = [Objstate = "Open"];
    emphasis StateReleased  = [Objstate = "Released"];
@@ -170,23 +234,22 @@ piechart OrdersByStatusChart for OrderSummary {
 > [!abstract] Syntax
 > ```marble
 > funnelchart <Name> for <Entity> {
->    label       = "<title>";
->    filter      = [<condition>];
->    details     = <PageName>(<args>);
->    collapsed   = [<boolean>];
->    centerlabel = [<boolean>];
->    visible     = [<expression>];
+>    label   = "<title>";
+>    orderby = <Attr> asc;
+>    height  = <small|medium|large|auto>;
+>    visible = [<expression>];
 >
->    category <CategoryAttr>;     -- stage labels
+>    argument <CategoryAttr>;     -- stage labels
 >    value    <ValueAttr>;        -- stage volumes
 >    emphasis <ColorConstant> = [<expression>];
 > }
 > ```
 
 ```marble
-funnelchart SalesFunnelChart for SalesPipelineSummary {
+funnelchart ExampleSalesFunnelChart for ExampleSalesPipelineSummary {
    label    = "Sales Pipeline";
-   category StageName;
+   orderby  = StageOrder asc;
+   argument StageName;
    value    OpportunityCount;
    emphasis Complementary3 = [true];
 }
@@ -237,7 +300,7 @@ A bar/column chart where values stack on top of each other per category — supp
 > stackedchart <Name> [for <Entity>] {
 >    label = "<title>";
 >    [fullstacked = [<boolean>];]
->    [crosshairs = [<boolean>];]
+>    [crosshairs = <boolean>;]
 >    [visible = [<expression>];]
 >    [orientation = ...;]
 >    [collapsed = [<boolean>];]
@@ -300,28 +363,12 @@ valueselector url=... {
 ```
 
 > [!info] `xselector`/`yselector`/`groupby`/`colorby` not detailed here
-> `XselectorDefinition`, `YselectorDefinition`, `GroupByDefinition`, and `ColorByDefintion` (note: misspelled in the grammar itself) are the other four children of `chartsettings`. They already had some passing vault coverage before this pass and weren't part of this gap-filling round.
+> `XselectorDefinition`, `YselectorDefinition`, `GroupByDefinition`, and `ColorByDefintion` (note: misspelled in the grammar itself) are the other four children of `chartsettings`.
+
+> [!warning] Unconfirmed
+> No core client or fragment in 25.1.16 uses `chartsettings`, `enablesettings`, or any of the selectors above. The syntax comes from the grammar only.
 
 ---
-
-## `colorpalette`
-
-A custom color palette, built by extending one of the design system's predefined palettes.
-
-> [!abstract] Syntax
-> ```marble
-> colorpalette <Name> extends <SystemColorPaletteRef> {
->    columns = <N>;
->    colorvalue "<colorN>";   -- one or more, references a color slot from the base palette
-> }
-> ```
-
-```marble
-colorpalette FleetPalette extends Dataviz {
-   columns = 3;
-   colorvalue "color1";
-}
-```
 
 ## `colorsplit`
 
@@ -362,23 +409,29 @@ constantline {
 
 ## Placing Charts on Pages
 
-Charts are declared at the file level (alongside lists and groups) and then referenced by name on a page:
+Charts are declared at the file level (alongside lists and groups) and then placed on a page with their chart keyword, the same way as a list: on the page's own entity, through an array (optionally bound to a list or selector), or from a function:
 
 ```marble
 -- Chart declaration:
-barchart SalesChart for SalesSummary {
-   label    = "Sales by Month";
-   category SalesMonth;
-   value    TotalAmount;
+barchart ExampleSalesChart for ExampleSalesSummary {
+   label = "Sales by Month";
+   x {
+      value SalesMonth;
+   }
+   y {
+      value TotalAmount;
+   }
 }
 
 -- Page placement:
-page DashboardPage using SalesSummarySet {
+page ExampleDashboardPage using ExampleSalesSummarySet {
    label = "Sales Dashboard";
+   list ExampleSalesList;
    arrange {
-      SalesChart;          -- chart on the left
-      list RecentOrdersList;   -- detail list on the right
+      barchart ExampleSalesChart;                                            -- the page's own records
+      linechart ExampleTrendChart(ExampleTrendArray) bind ExampleSalesList;  -- follows the selected row
    }
+   piechart ExampleRegionChart using GetExampleRegionTotals(Company);       -- data from a function
 }
 ```
 
@@ -388,15 +441,6 @@ page DashboardPage using SalesSummarySet {
 
 > [!tip] Pair a Chart with a `filter = [...]` to Scope Its Data
 > Without a filter, a chart queries all records in its entity. This can be very slow and produce meaningless aggregations. Always scope to the relevant company, year, or context using `filter = [Company = GlobalCompany]` or similar.
-
-> [!tip] Use `crosshairs = [false]` for Cleaner Pie Charts
-> Crosshairs are useful for bar/line charts but irrelevant for pie/funnel. Set `crosshairs = [false]` on pie and funnel to avoid a visual artifact.
-
-> [!warning] Chart Data Is Not Live
-> Charts load data when the page opens. They don't auto-refresh. If the user modifies records and expects the chart to update, they must reload the page or navigate away and back.
-
-> [!warning] `details` Page Reference Must Match Chart Entity
-> The filter arguments in `details = SomePage("Attr eq $[Attr]")` reference attributes from the chart's entity (not the page's entity). Mismatching attributes causes navigation to the detail page with an empty or invalid filter.
 
 ---
 

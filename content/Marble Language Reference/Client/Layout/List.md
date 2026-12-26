@@ -187,29 +187,29 @@ list AddComponentsList for VrtUnassignedComponents {
 
 ## Nested (Bound) List in a Page
 
-A list can display child records for the row selected in another list. The `list Child(ArrayName) bind Parent` pattern in the page declaration creates this:
+A list can display child records for the row selected in another list. The `list Child(ArrayName) bind Parent` pattern in the page declaration creates this (`C` is the customization prefix; see [[Customization Naming]]):
 
 ```marble
 -- In the page declaration:
-page TiTracebackPage using TiInspBridgeConnSet {
-   list TiInspectionBridgeList;                             -- parent list
+page COrderPage using COrderSet {
+   list COrderList;                  -- parent list
 
-   list TiStitchToFinList(StitchToFinBridgeArray) bind TiInspectionBridgeList {
-      display = Nested;                                    -- expands under each parent row
+   list COrderLineList(OrderLineArray) bind COrderList {
+      display = Nested;              -- expands under each parent row
    }
 }
 ```
 
 The list itself is defined like any other list:
 ```marble
-list TiStitchToFinList for TiStitchToFinBridge {
-   field GreigeHu {
+list COrderLineList for COrderLine {
+   field LineNo {
       size = Small;
    }
-   field GreigeRunTotalPerSourceUpper {
+   field QtyOrdered {
       size = Small;
    }
-   field GreigeRunTotalPerSourceLower {
+   field QtyShipped {
       size = Small;
    }
 }
@@ -312,10 +312,8 @@ fieldorder {
 > [!warning] `lov` Requires a Selector Fragment
 > A `lov RefName with ReferenceXSelector` only works if:
 > 1. The projection declares `reference RefName(...) to X(...)`
-> 2. The client (or fragment) includes `include fragment XSelector;`
-> All three must be present or you'll get a build error. See [[References and Arrays]] and [[Projection File Structure]].
-
----
+> 2. When `X` is defined in a selector fragment, the client and the projection include `include fragment XSelector;`
+> Without them you'll get a build error. See [[References and Arrays]] and [[Projection File Structure]].
 
 ---
 

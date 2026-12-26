@@ -306,7 +306,7 @@ states {
       on Cancel transitionTo Cancelled;  -- transition applies to all sub-states
    }
 
-   endstate Retired  { }                 -- end states cannot be left
+   endstate Retired  { }
    endstate Cancelled { }
 }
 ```
@@ -319,7 +319,7 @@ states {
 | `state` | A regular state. Uses `on <Event> transitionTo <State>` for transitions. |
 | `superstate` | A parent state that contains `substate` blocks. Transitions on the superstate apply to all sub-states. |
 | `substate` | A state nested inside a `superstate`. |
-| `endstate` | A terminal state. Records in an end state cannot be transitioned further. |
+| `endstate` | A final state. Like `state`, it can still have entry actions and transitions. |
 
 Transitions and actions:
 

@@ -148,5 +148,6 @@ Other `${...}` strings in core `.plsvc` files, such as `${MODEL_NAME}` or `${SER
 
 - [[Projection File Structure]] — the model the `.plsvc` implements
 - [[Action]] and [[Function]] — what the `.plsvc` implements
+- [[Java Implementation]] — implementing an action or function in Java instead
 - [[Virtual]] — virtual tables and CRUD overrides
 - [[PL-SQL Annotations]] — `@Override`, `@Overtake`, and the rest
